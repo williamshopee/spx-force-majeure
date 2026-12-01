@@ -71,7 +71,7 @@
     var body=el('tbody');table.appendChild(body);wrap.appendChild(table);host.appendChild(wrap);
     var empty=el('p','muted-note','No facilities match these filters.');host.appendChild(empty);
     var more=el('button','secondary-button');more.type='button';host.appendChild(more);
-    host.appendChild(el('p','planning-note',kind==='campaign'?'Need input opens Tactical Plan in the source sheet. A filled plan is displayed as reported.':'SOC gaps and dates come from each facility’s First Overcapacity fields. Blank dock ratios remain unavailable. Take action opens the source row.'));
+    host.appendChild(el('p','planning-note',kind==='campaign'?'Need input opens a response form. Responses are collected separately from the planning source. A filled source plan is displayed as reported.':'SOC gaps and dates come from each facility’s First Overcapacity fields. Blank dock ratios remain unavailable. Take action is reserved for a future update.'));
     var source=link(snapshot.source_url,'Open source worksheet ↗','planning-source');if(source)host.appendChild(source);
     host.appendChild(el('p','planning-note',fmt(snapshot.matched)+' mapped · '+fmt(snapshot.unmatched)+' without map locations · '+fmt(snapshot.ambiguous)+' ambiguous rows/locations skipped. Auto-check: 20 hours; failed checks retry after 5 minutes.'));
     var filtered=[];
@@ -90,8 +90,18 @@
           tr.appendChild(el('td','planning-number',fmt(r.dock_ratio)));
           tr.appendChild(el('td',r.state==='safe'?'planning-safe':'',r.state==='safe'?'Safe in horizon':r.state==='issue'?month(r.overload_month):'Unavailable'));
         }
-        var action=el('td'),a=link(r.action_url,kind==='campaign'?(r.plan?'View plan ↗':'Need input ↗'):'Take action ↗','planning-action'+(r.plan?' has-plan':''));
-        if(a){a.title=r.plan||'Open source row in Google Sheets';action.appendChild(a);}else action.appendChild(el('span',null,'Unavailable'));
+        var action=el('td'),a;
+        if(kind==='campaign'&&r.plan){
+          a=link(r.action_url,'View plan ↗','planning-action has-plan');
+          if(a){a.title=r.plan;action.appendChild(a);}
+        }else{
+          a=el('button','planning-action',kind==='campaign'?'Need input':'Take action');a.type='button';
+          if(kind==='campaign'){
+            a.setAttribute('aria-label','Need input for '+r.name);
+            a.addEventListener('click',function(){if(callbacks.onInput)callbacks.onInput(r.source_row);});
+          }else a.title='Reserved for a future update';
+          action.appendChild(a);
+        }
         if(kind==='campaign'&&r.plan)action.appendChild(el('small','planning-plan',r.plan));tr.appendChild(action);body.appendChild(tr);
       });
       more.hidden=filtered.length<=limit;more.textContent='Show '+Math.min(10,Math.max(0,filtered.length-limit))+' more';

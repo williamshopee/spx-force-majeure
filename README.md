@@ -2,11 +2,11 @@
 
 ## SOC planning workspaces
 
-The **SOC map only** has a Workspace selector for **Operations map**, **Campaign preparation**, and **Long-term capacity planning**. General builds retain a null planning payload. Source values are read after SOC login and embedded in memory; public builds, GitHub workflows, event/state files and exports never receive private planning data.
+The **SOC map only** has a Workspace selector for **Operations map**, **Campaign preparation**, and **Long-term capacity planning**. General builds retain a null planning payload. Source values are read after SOC login and embedded in memory; public builds, GitHub workflows and event/state files never receive private planning data. Explicit SOC response submissions store their selected facility's campaign context in the private response workbook and its on-demand CSV.
 
 The existing service account needs **Viewer** access to the Capacity Map Database workbook (`1hydnmo3QtRmVMS4PQ0Ov0OqoEkifdxkY1KWIc9_oWPE`). Its credential stays in the existing private Streamlit Secrets configuration; no new key is required. Sheets permissions apply to the workbook, while app requests are limited to these summary ranges:
 
-- **Campaign preparation:** tab ID `1932833251` (currently Tracker 12.12), `B1:B300` and `U1:AB300`. Campaign name follows the Max Daily Projection header, with the tab title as fallback. Flags use the supplied Simulation Judgment or a positive Max Backlog, and the headline total sums known Max Backlog values among flagged facilities. Missing judgments/counts are disclosed. No daily-projection sum or new capacity simulation is substituted. Tactical Plan text is displayed as reported. **Need input / View plan** opens the exact AB source cell; the app does not write plans or infer readiness.
+- **Campaign preparation:** tab ID `1932833251` (currently Tracker 12.12), `B1:B300` and `U1:AB300`. Campaign name follows the Max Daily Projection header, with the tab title as fallback. Flags use the supplied Simulation Judgment or a positive Max Backlog, and the headline total sums known Max Backlog values among flagged facilities. Missing judgments/counts are disclosed. No daily-projection sum or new capacity simulation is substituted. Tactical Plan text is displayed as reported. **Need input** opens a response form; **View plan** opens the exact AB source cell for an existing source plan. Submissions are collected separately and do not overwrite the planning source or infer readiness.
 - **Long-term capacity planning:** tab ID `1108045739`, `A1:M300` and `CM9:EE11`. Individual dates/gaps come directly from First Overcapacity and Gap at First Overcapacity. Dock Ratio uses column D; blanks stay unavailable. Available space uses the source SUM in G9. Nationwide overload/gap is the earliest month campaign-day SUM demand exceeds that total, using the same Apr 2027–Dec 2030 projection block referenced by the inspected source formulas. It is a nationwide net gap at that month, separate from each facility's own first gap. Missing early forecast values prevent a false earliest-date claim. "Safe" means within the supplied source horizon.
 
 Menus include filters, sorting, a ten-row initial table with Show more, map fitting, source links and source timestamps. Clicking a matched SOC opens its details and direct network focus; unmatched locations stay in the table without guessed coordinates. Source duplicates and ambiguous matches are reported. The larger planning sidebar preserves the map and returns to the original four Operations tabs from the selector or an Operations action. Only the workspace choice is remembered in browser session storage; no source values are stored there.
@@ -561,6 +561,31 @@ publishes neither. It covers roughly 30 of Indonesia's 127 active volcanoes —
 the ones usually above Level II. Any name the pipeline cannot resolve is logged
 as `volcano not in gazetteer`; add it when you see it, and verify coordinates
 against the Smithsonian Global Volcanism Program first.
+
+## Campaign response form (SOC only)
+
+`Need input` opens a native Streamlit form for office email, tactical plan, and an
+optional target date. Campaign/facility/judgment/backlog/source timestamp are
+resolved from the server's selected campaign snapshot. The response is appended
+to a separate private response workbook, using the existing service-account
+credential. Only this response workbook needs Editor permission; planning and
+tracker workbooks keep Viewer permission. No key or response is committed or
+written to local CSV storage.
+
+The destination is configured in `planning_responses.py` (`BOOK`, `GID`, and
+`HEADERS`). Keep the header row intact. Writes use Sheets `RAW` input and a
+submission UUID. Retrying an uncertain save checks the durable UUID first. The
+form keeps its values on validation/network errors and shows success only after
+Google confirms the write or the same UUID is found. This is a shared SOC login;
+email is supplied by the user, not independently verified.
+
+Use **Account → Prepare responses CSV → Download responses CSV** for a fresh
+export. It reads the response workbook on demand, neutralizes formula-like text
+for spreadsheet programs, and retains multiline/comma-containing plans. Export
+reads are paged and capped at 100,000 sheet rows; use Sheets directly above that
+limit. `Take action` is an enabled placeholder button with no handler or link.
+See the [Streamlit component documentation](https://docs.streamlit.io/develop/concepts/custom-components/components-v1/intro)
+and [Sheets append API](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append).
 
 ## Testing without network
 

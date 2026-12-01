@@ -2719,6 +2719,10 @@
     document.getElementById('planningMenu').hidden=false;
     ['campaign','capacity'].forEach(function(kind){SPXPlanning.mount(document.getElementById(kind==='campaign'?'panelCampaign':'panelCapacity'),PLANNING[kind],kind,RAW,{
       onSelect:selectPlanningFacility,
+      onInput:function(row){
+        var nonce=typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'_'+Math.random().toString(36).slice(2);
+        window.parent.postMessage({type:'spx:planning-input',source_row:row,nonce:nonce},'*');
+      },
       onFit:function(rows){
         clearNetwork();clearEventSelection();setMode('points');planningMarks.clearLayers();
         var ids=Array.from(new Set(rows.map(function(r){return r.station_index;}))),color=kind==='campaign'?'#ffb466':'#42d9d3';

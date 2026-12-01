@@ -18,11 +18,14 @@ import sys
 import time
 from datetime import datetime, timezone
 from pathlib import Path
+from uuid import uuid4
 
 import streamlit as st
 from build_map import load_stations
 from stuck_tracker import SnapshotStore, embed_snapshot, refresh_due
 from capacity_planning import PlanningStore, embed_planning
+from planning_responses import ResponseStore, ResponseError, campaign_row, make_response, URL as RESPONSES_URL
+from streamlit.components.v1 import declare_component
 
 st.set_page_config(
     page_title="SPX BCP — Geospatial Analysis",
@@ -130,7 +133,7 @@ st.markdown("""
     [data-testid="stPopover"] > button p { font-size: 12px; }
     [data-testid="stPopoverBody"] { background: #122132; color: #dce8f1; }
     [data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] { gap: 10px !important; }
-    iframe[title="st.iframe"] {
+    iframe[title="st.iframe"], iframe[title$=".soc_map"] {
         display: block; width: 100%; height: calc(100dvh - 48px) !important;
         min-height: 0 !important; border: none; margin: 0;
     }
@@ -276,6 +279,66 @@ def load_planning():
             for kind in ("campaign","capacity")}
 
 
+@st.cache_resource
+def response_store():
+    return ResponseStore()
+
+
+def response_credentials():
+    try:
+        settings = dict(st.secrets["stuck_tracker"])
+        value = (json.loads(settings["service_account_json"]) if settings.get("service_account_json")
+                 else dict(st.secrets["gcp_service_account"]))
+        if not isinstance(value, dict):
+            raise ValueError
+        return value
+    except (KeyError, FileNotFoundError, ValueError, TypeError):
+        raise ResponseError("The app's Google Sheets connection is not configured. Contact the app owner.") from None
+
+
+def close_response_form():
+    st.session_state.pop("pending_plan", None)
+
+
+@st.dialog("Campaign tactical plan", width="large", on_dismiss=close_response_form)
+def response_form():
+    pending = st.session_state.get("pending_plan")
+    if VIEW != "soc" or not pending:
+        return
+    row = pending["row"]
+    st.subheader(row["name"])
+    st.caption(f"Campaign {pending['campaign']} · {row.get('judgment') or 'Judgment unavailable'}")
+    if pending.get("saved"):
+        st.success("Response saved to Google Sheets.")
+        st.caption("Reference: " + pending["submission_id"])
+        st.caption("It is included in the responses CSV under Account. The planning source is unchanged.")
+        if st.button("Done", key="plan_done"):
+            close_response_form()
+            st.rerun()
+        return
+    st.write("Add your office email and the actions planned for this facility.")
+    with st.form("campaign_response_" + pending["submission_id"]):
+        email = st.text_input("Office email", max_chars=254, placeholder="name@company.com")
+        plan = st.text_area("Tactical plan", max_chars=4000, height=170,
+                            placeholder="Describe the actions, resources needed, and next steps.")
+        target = st.date_input("Target completion date (optional)", value=None)
+        st.caption("Your email and response will be saved in the campaign response workbook and included in its CSV export. Email addresses are recorded as entered.")
+        submitted = st.form_submit_button("Submit response", type="primary")
+    if submitted:
+        try:
+            record = make_response(pending, email, plan, target)
+            with st.spinner("Saving response…"):
+                response_store().save(response_credentials(), record)
+            pending["saved"] = True
+            st.session_state.pop("planning_response_csv", None)
+            st.rerun(scope="fragment")
+        except ResponseError as error:
+            st.error(str(error))
+    if st.button("Cancel", key="plan_cancel"):
+        close_response_form()
+        st.rerun()
+
+
 def time_bucket():
     return int(time.time()) // 600
 
@@ -325,6 +388,18 @@ with account.popover("Account"):
                 st.caption(label + " read: " + source_time(snapshot["fetched_at"]))
             if snapshot["status"] != "ok":
                 st.warning(label + ": " + snapshot["message"])
+        st.markdown("**Campaign responses**")
+        st.link_button("Open responses workbook", RESPONSES_URL, use_container_width=True)
+        if st.button("Prepare responses CSV", use_container_width=True):
+            try:
+                st.session_state["planning_response_csv"] = response_store().export(response_credentials())
+            except ResponseError as error:
+                st.session_state.pop("planning_response_csv", None)
+                st.error(str(error))
+        if st.session_state.get("planning_response_csv") is not None:
+            st.download_button("Download responses CSV", st.session_state["planning_response_csv"],
+                               file_name="spx-campaign-responses.csv", mime="text/csv", use_container_width=True)
+            st.caption("Prepared on request. Prepare again to include newer submissions.")
     if st.button("Refresh data", use_container_width=True):
         st.session_state["tracker_force_refresh"] = True
         if VIEW == "soc":
@@ -342,7 +417,7 @@ with account.popover("Account"):
             st.code(report["stderr"] or report["stdout"] or "No output", language="text")
     st.caption("Use Updates to review events, Facilities to search, Navigate for directions, and Layers for overlays and source freshness.")
     if st.button("Sign out", use_container_width=True):
-        for key in ("team", "map_view"):
+        for key in ("team", "map_view", "pending_plan", "last_plan_event", "planning_response_csv"):
             st.session_state.pop(key, None)
         st.rerun()
 
@@ -352,7 +427,20 @@ map_revision = tuple((name, (HERE / name).stat().st_mtime_ns)
 html = embed_snapshot(cached_map(ts, VIEW, map_revision), tracker, VIEW)
 html = embed_planning(html, planning, VIEW)
 if html:
-    st.components.v1.html(html, height=880 if VIEW == "soc" else 920, scrolling=False)
+    if VIEW == "soc":
+        soc_map = declare_component("soc_map", path=str(HERE / "soc_map_component"))
+        event = soc_map(html=html, key="soc_map", default=None)
+        if isinstance(event, dict) and event.get("nonce") != st.session_state.get("last_plan_event"):
+            row = campaign_row((planning or {}).get("campaign"), event)
+            st.session_state["last_plan_event"] = event.get("nonce")
+            if row:
+                st.session_state["pending_plan"] = {"submission_id":str(uuid4()), "row":row,
+                    "campaign":planning["campaign"].get("campaign") or planning["campaign"].get("sheet_title"),
+                    "fetched_at":planning["campaign"].get("fetched_at")}
+        if st.session_state.get("pending_plan"):
+            response_form()
+    else:
+        st.components.v1.html(html, height=920, scrolling=False)
 else:
     st.error("Map could not be built.")
 
