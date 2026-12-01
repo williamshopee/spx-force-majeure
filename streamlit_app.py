@@ -363,8 +363,15 @@ def visible_event(ev):
 
 # Keep account controls outside the map; the map owns all filters and analysis.
 ts = time_bucket()
-with st.spinner("Updating the map…"):
-    report = cached_ingest(ts)
+incoming_plan = st.session_state.get("soc_map")
+response_busy = VIEW == "soc" and (bool(st.session_state.get("pending_plan")) or
+    (isinstance(incoming_plan, dict) and incoming_plan.get("type") == "planning_input" and
+     incoming_plan.get("nonce") != st.session_state.get("last_plan_event")))
+report = st.session_state.get("last_ingest_report") if response_busy else None
+if report is None:
+    with st.spinner("Updating the map…"):
+        report = cached_ingest(ts)
+st.session_state["last_ingest_report"] = report
 events = load_events()
 tracker = load_tracker() if VIEW == "general" else None
 planning = load_planning() if VIEW == "soc" else None
@@ -417,7 +424,7 @@ with account.popover("Account"):
             st.code(report["stderr"] or report["stdout"] or "No output", language="text")
     st.caption("Use Updates to review events, Facilities to search, Navigate for directions, and Layers for overlays and source freshness.")
     if st.button("Sign out", use_container_width=True):
-        for key in ("team", "map_view", "pending_plan", "last_plan_event", "planning_response_csv"):
+        for key in ("team", "map_view", "pending_plan", "last_plan_event", "planning_response_csv", "last_ingest_report"):
             st.session_state.pop(key, None)
         st.rerun()
 
@@ -452,6 +459,9 @@ st.session_state["map_refresh_checkpoint"] = (ts, map_revision)
 
 @st.fragment(run_every="60s")
 def watch_snapshot():
+    # A form draft must not be interrupted by an unrelated news/timer rerun.
+    if VIEW == "soc" and st.session_state.get("pending_plan"):
+        return
     revision = tuple((name, (HERE / name).stat().st_mtime_ns)
                      for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv")
                      if (HERE / name).exists())

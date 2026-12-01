@@ -1,9 +1,12 @@
 import csv
+import ast
 import io
 import unittest
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 from datetime import date, datetime, timezone
 from urllib.parse import unquote
+from pathlib import Path
+from types import SimpleNamespace
 
 from planning_responses import (BOOK, GID, HEADERS, ResponseError, ResponseStore,
                                 campaign_row, make_response, safe_csv)
@@ -100,6 +103,36 @@ class ResponsesTests(unittest.TestCase):
         session = Session()
         session.rows = [row]
         self.assertEqual(ResponseStore().export({},session_factory=session.factory),data)
+
+    def test_form_actions_reuse_report_across_news_bucket(self):
+        source = Path("streamlit_app.py").read_text(encoding="utf-8")
+        block = source[source.index("ts = time_bucket()\nincoming_plan"):source.index("events = load_events()")]
+        calls = []
+        previous = {"ok":True,"stdout":"previous snapshot"}
+        state = {"soc_map":{"type":"planning_input","nonce":"new_event"},"last_ingest_report":previous}
+        scope = {"VIEW":"soc", "st":SimpleNamespace(session_state=state,spinner=lambda _:nullcontext()),
+                 "time_bucket":lambda:999, "cached_ingest":lambda bucket:calls.append(bucket) or {"ok":True}}
+        exec(block, scope)
+        self.assertFalse(calls, "opening a form must not wait for a new news fetch")
+        self.assertIs(scope["report"],previous)
+        state["last_plan_event"] = "new_event"
+        state["pending_plan"] = {"submission_id":"draft"}
+        exec(block, scope)
+        self.assertFalse(calls, "active form uses the last report")
+        state.pop("pending_plan")
+        exec(block, scope)
+        self.assertEqual(calls,[999],"normal refresh resumes after the form closes")
+
+    def test_watcher_leaves_form_draft_alone(self):
+        tree = ast.parse(Path("streamlit_app.py").read_text(encoding="utf-8"))
+        fn = next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=="watch_snapshot")
+        fn.decorator_list = []
+        module = ast.fix_missing_locations(ast.Module(body=[fn], type_ignores=[]))
+        scope = {"VIEW":"soc", "st":SimpleNamespace(session_state={"pending_plan":{"submission_id":"draft"}})}
+        exec(compile(module,"streamlit_app.py","exec"),scope)
+        # With no filesystem/time/rerun dependencies provided, this only returns
+        # when the actual watcher stops before an unrelated refresh can fire.
+        scope["watch_snapshot"]()
 
 
 if __name__ == "__main__":

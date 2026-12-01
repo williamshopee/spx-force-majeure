@@ -578,6 +578,9 @@ submission UUID. Retrying an uncertain save checks the durable UUID first. The
 form keeps its values on validation/network errors and shows success only after
 Google confirms the write or the same UUID is found. This is a shared SOC login;
 email is supplied by the user, not independently verified.
+Scheduled map checks pause while the form is open. Opening/submitting the form
+reuses the last news-ingestion report instead of blocking on an unrelated news
+fetch; normal checks resume after the form closes.
 
 Use **Account → Prepare responses CSV → Download responses CSV** for a fresh
 export. It reads the response workbook on demand, neutralizes formula-like text
