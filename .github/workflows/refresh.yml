@@ -18,6 +18,10 @@ on:
       - build_map.py
       - navigation.js
       - facility_insights.js
+      - capacity_planning.py
+      - capacity_planning.js
+      - test_capacity_planning.py
+      - test_capacity_planning.cjs
       - test_facility_insights.cjs
       - test_navigation.cjs
       - turf.min.js
@@ -65,7 +69,7 @@ jobs:
 
       - name: Check news ingestion and map controls
         run: |
-          python -m unittest test_news test_news_estimates test_map_upgrades test_stuck_tracker -v
+          python -m unittest test_news test_news_estimates test_map_upgrades test_stuck_tracker test_capacity_planning -v
           node test_news_ui.cjs
 
       - name: Run ingest
