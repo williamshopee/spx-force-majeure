@@ -1,5 +1,18 @@
 # SPX force-majeure watch
 
+## SOC planning workspaces
+
+The **SOC map only** has a Workspace selector for **Operations map**, **Campaign preparation**, and **Long-term capacity planning**. General builds retain a null planning payload. Source values are read after SOC login and embedded in memory; public builds, GitHub workflows, event/state files and exports never receive private planning data.
+
+The existing service account needs **Viewer** access to the Capacity Map Database workbook (`1hydnmo3QtRmVMS4PQ0Ov0OqoEkifdxkY1KWIc9_oWPE`). Its credential stays in the existing private Streamlit Secrets configuration; no new key is required. Sheets permissions apply to the workbook, while app requests are limited to these summary ranges:
+
+- **Campaign preparation:** tab ID `1932833251` (currently Tracker 12.12), `B1:B300` and `U1:AB300`. Campaign name follows the Max Daily Projection header, with the tab title as fallback. Flags use the supplied Simulation Judgment or a positive Max Backlog, and the headline total sums known Max Backlog values among flagged facilities. Missing judgments/counts are disclosed. No daily-projection sum or new capacity simulation is substituted. Tactical Plan text is displayed as reported. **Need input / View plan** opens the exact AB source cell; the app does not write plans or infer readiness.
+- **Long-term capacity planning:** tab ID `1108045739`, `A1:M300` and `CM9:EE11`. Individual dates/gaps come directly from First Overcapacity and Gap at First Overcapacity. Dock Ratio uses column D; blanks stay unavailable. Available space uses the source SUM in G9. Nationwide overload/gap is the earliest month campaign-day SUM demand exceeds that total, using the same Apr 2027–Dec 2030 projection block referenced by the inspected source formulas. It is a nationwide net gap at that month, separate from each facility's own first gap. Missing early forecast values prevent a false earliest-date claim. "Safe" means within the supplied source horizon.
+
+Menus include filters, sorting, a ten-row initial table with Show more, map fitting, source links and source timestamps. Clicking a matched SOC opens its details and direct network focus; unmatched locations stay in the table without guessed coordinates. Source duplicates and ambiguous matches are reported. The larger planning sidebar preserves the map and returns to the original four Operations tabs from the selector or an Operations action. Only the workspace choice is remembered in browser session storage; no source values are stored there.
+
+Both readers have independent process-memory snapshots: successful reads last **20 hours**, failed checks retry after **5 minutes** while open, and **Account → Refresh data** forces both checks. A failed menu preserves its own last-good values/timestamp without blocking the other. A server restart clears these private snapshots. Table reads stop with an explicit error if they fill the 300-row safety limit. Workbook tabs resolve by numeric ID so renames are safe. Validation: `python -m unittest test_capacity_planning test_stuck_tracker -v` and `node test_news_ui.cjs`.
+
 ## General account: private L&D Stuck tracker
 
 The General account can read a private Google Sheet at runtime using a Google service account with Viewer access. In the selected tab, the summary must have the following seven columns in A:G (the header may follow title rows): `SOC`, `# absolute`, `% of inbound`, `%_stuck_still_alive`, `Stuck Aging < 16 Days`, `Most Last Status`, `% of Last Status`. The app resolves the tab by its configured numeric `gid`, so renaming the tab is safe. It reads only A1:P1000, including the prefiltered SOC table in I:P; it does not request employee-contact column Q or parcel-level tabs.

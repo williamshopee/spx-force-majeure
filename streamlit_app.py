@@ -22,6 +22,7 @@ from pathlib import Path
 import streamlit as st
 from build_map import load_stations
 from stuck_tracker import SnapshotStore, embed_snapshot, refresh_due
+from capacity_planning import PlanningStore, embed_planning
 
 st.set_page_config(
     page_title="SPX BCP — Geospatial Analysis",
@@ -249,6 +250,32 @@ def load_tracker():
                           service_info, force=st.session_state.pop("tracker_force_refresh", False))
 
 
+@st.cache_resource
+def planning_store(revision):
+    return PlanningStore()
+
+
+def load_planning():
+    try:
+        settings = dict(st.secrets["stuck_tracker"])
+        service_info = (json.loads(settings["service_account_json"]) if settings.get("service_account_json")
+                        else dict(st.secrets["gcp_service_account"]))
+        if not isinstance(service_info, dict):
+            raise ValueError("Expected service account JSON")
+    except (KeyError, FileNotFoundError, ValueError, TypeError):
+        return {kind:{"status":"unconfigured","rows":[],"message":"Connect the app's read-only service account to the planning workbook to load this menu."}
+                for kind in ("campaign","capacity")}
+    credential_revision = hashlib.sha256(json.dumps(service_info, sort_keys=True).encode()).hexdigest()
+    revision = tuple(hashlib.sha256((HERE / name).read_bytes()).hexdigest()
+                     for name in ("capacity_planning.py", "stuck_tracker.py"))
+    station_revision = hashlib.sha256((HERE / "latlong.csv").read_bytes()).hexdigest()
+    stations = load_stations(HERE / "latlong.csv")
+    force = st.session_state.pop("planning_force_refresh", False)
+    store = planning_store(revision)
+    return {kind:store.get(kind,(credential_revision,station_revision),service_info,stations,force=force)
+            for kind in ("campaign","capacity")}
+
+
 def time_bucket():
     return int(time.time()) // 600
 
@@ -277,6 +304,7 @@ with st.spinner("Updating the map…"):
     report = cached_ingest(ts)
 events = load_events()
 tracker = load_tracker() if VIEW == "general" else None
+planning = load_planning() if VIEW == "soc" else None
 
 identity, account = st.columns([4, 1])
 identity.caption(f"{VIEW_NAME} · Indonesia")
@@ -290,8 +318,17 @@ with account.popover("Account"):
             st.caption("L&D tracker read: " + source_time(tracker["fetched_at"]))
         if tracker["status"] != "ok":
             st.warning(tracker["message"])
+    if planning:
+        for kind, snapshot in planning.items():
+            label = "Campaign preparation" if kind == "campaign" else "Long-term capacity"
+            if snapshot.get("fetched_at"):
+                st.caption(label + " read: " + source_time(snapshot["fetched_at"]))
+            if snapshot["status"] != "ok":
+                st.warning(label + ": " + snapshot["message"])
     if st.button("Refresh data", use_container_width=True):
         st.session_state["tracker_force_refresh"] = True
+        if VIEW == "soc":
+            st.session_state["planning_force_refresh"] = True
         st.cache_data.clear()
         st.rerun()
     csv_data = load_csv()
@@ -310,9 +347,10 @@ with account.popover("Account"):
         st.rerun()
 
 map_revision = tuple((name, (HERE / name).stat().st_mtime_ns)
-                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "latlong.csv")
+                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv")
                      if (HERE / name).exists())
 html = embed_snapshot(cached_map(ts, VIEW, map_revision), tracker, VIEW)
+html = embed_planning(html, planning, VIEW)
 if html:
     st.components.v1.html(html, height=880 if VIEW == "soc" else 920, scrolling=False)
 else:
@@ -327,11 +365,13 @@ st.session_state["map_refresh_checkpoint"] = (ts, map_revision)
 @st.fragment(run_every="60s")
 def watch_snapshot():
     revision = tuple((name, (HERE / name).stat().st_mtime_ns)
-                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "latlong.csv")
+                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv")
                      if (HERE / name).exists())
     if (time_bucket(), revision) != st.session_state.get("map_refresh_checkpoint"):
         st.rerun()
     if VIEW == "general" and refresh_due(tracker):
+        st.rerun()
+    if VIEW == "soc" and planning and any(refresh_due(s) for s in planning.values()):
         st.rerun()
 
 

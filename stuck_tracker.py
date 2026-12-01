@@ -173,8 +173,8 @@ def parse_threshold_rows(values, stations):
             "ambiguous": len(ambiguous), "source_rows": len(candidates)}
 
 
-def read_sheet(settings, service_info):
-    """Read summary columns A:P; Q's employee contacts and parcel tabs stay private."""
+def read_sheet(settings, service_info, *, ranges=None):
+    """Read bounded summaries; optional ranges omit unrelated/contact columns."""
     from google.oauth2.service_account import Credentials
     from google.auth.transport.requests import AuthorizedSession
     from google.auth.exceptions import RefreshError, TransportError
@@ -187,6 +187,17 @@ def read_sheet(settings, service_info):
         gid = int(settings["worksheet_gid"])
     except (KeyError, ValueError, TypeError):
         raise TrackerError("Set worksheet_gid in Streamlit Secrets.") from None
+    if ranges is not None:
+        if not 1 <= len(ranges) <= 3:
+            raise TrackerError("Invalid summary ranges.")
+        for item in ranges:
+            match = re.fullmatch(r"([A-Z]{1,2})([1-9][0-9]{0,2}):([A-Z]{1,2})([1-9][0-9]{0,2})", item)
+            if not match:
+                raise TrackerError("Invalid bounded summary range.")
+            a, start, b, end = match.groups()
+            col = lambda label: sum((ord(c)-64)*26**i for i,c in enumerate(reversed(label)))
+            if int(end)<int(start) or col(b)<col(a) or (int(end)-int(start)+1)*(col(b)-col(a)+1)>50000:
+                raise TrackerError("Summary range exceeds the read limit.")
     info = dict(service_info)
     info["token_uri"] = "https://oauth2.googleapis.com/token"
     try:
@@ -201,7 +212,7 @@ def read_sheet(settings, service_info):
             def get(url, params):
                 response = session.get(url, params=params, timeout=20)
                 if response.status_code in (401, 403):
-                    raise TrackerError("Google denied access. Enable Sheets API and share the tracker with the service account as Viewer.")
+                        raise TrackerError("Google denied access. Enable Sheets API and share the source workbook with the service account as Viewer.")
                 if response.status_code == 404:
                     raise TrackerError("Tracker not found or not shared with the service account.")
                 if response.status_code != 200:
@@ -213,7 +224,24 @@ def read_sheet(settings, service_info):
                           if s["properties"]["sheetId"] == gid), None)
             if title is None:
                 raise TrackerError("The configured tracker tab was not found.")
-            cell_range = "'" + title.replace("'", "''") + "'!A1:P1000"
+            prefix = "'" + title.replace("'", "''") + "'!"
+            if ranges is not None:
+                data = get(base + "/values:batchGet", {"ranges": [prefix+r for r in ranges],
+                           "valueRenderOption": "FORMATTED_VALUE"})
+                blocks = data.get("valueRanges", [])
+                if len(blocks) != len(ranges):
+                    raise TrackerError("Google Sheets returned an incomplete summary response.")
+                values = [block.get("values", []) for block in blocks]
+                for item, rows in zip(ranges, values):
+                    first_row = int(re.search(r"^[A-Z]+([0-9]+)", item)[1])
+                    last_row = int(re.search(r":[A-Z]+([0-9]+)$", item)[1])
+                    row_limit = last_row - first_row + 1
+                    # Long tables need a blank buffer before the boundary; fixed
+                    # short ranges (e.g. three forecast rows) may be fully populated.
+                    if row_limit >= 100 and len(rows) >= row_limit:
+                        raise TrackerError("Planning summary reached its row limit. Review the source range before refreshing.")
+                return values, title
+            cell_range = prefix + "A1:P1000"
             data = get(base + "/values/" + quote(cell_range, safe=""),
                        {"valueRenderOption": "FORMATTED_VALUE"})
             values = data.get("values", [])

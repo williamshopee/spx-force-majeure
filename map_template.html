@@ -666,6 +666,64 @@
     .net-hint{font-size:10px;right:10px;top:10px;max-width:150px}
   }
 
+  .planning-menu{margin:14px 0 9px}
+  .planning-menu label{display:block;color:var(--muted);font-size:10px;margin-bottom:5px;text-transform:uppercase;letter-spacing:.07em}
+  .planning-menu select{width:100%;font:inherit;font-size:12px;padding:9px 10px;border:1px solid #34526a;background:#112a3b;color:#dfebf5;border-radius:6px;min-height:38px}
+  .planning-open #side{width:520px;flex-basis:520px}
+  .planning-open .side-head h1{display:none}
+  .planning-open .head-meta{margin:12px 0}
+  .planning-open .side-head{padding:12px 18px 0}
+  .planning-open .planning-menu{margin:7px 0}
+  .planning-open .head-meta{margin:8px 0;font-size:11px}
+  .planning-panel{padding:15px 18px 20px}
+  .planning-panel .section-heading h2{margin:5px 0;font-size:19px}
+  .planning-panel .section-heading p{font-size:11px;margin:5px 0 8px}
+  .planning-eyebrow{color:#4cd8d2!important;font-size:10px!important;letter-spacing:.07em;margin-top:0!important}
+  .planning-panel h2{font-size:20px;font-weight:600;line-height:1.3}
+  .planning-stamp{font-size:10px;color:var(--muted);margin:0 0 9px}
+  .planning-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 9px}
+  .planning-cards.campaign-cards{grid-template-columns:1fr 1.6fr}
+  .planning-card{border:1px solid #286571;border-radius:7px;padding:9px 7px;background:linear-gradient(145deg,#13323e,#112633);text-align:center;min-width:0}
+  .planning-card>span{display:block;color:#8ed7d7;font-size:9px;text-transform:uppercase;line-height:1.4}
+  .planning-card>strong{display:block;font:600 22px var(--cond);color:#e2edf5;margin:5px 0;overflow-wrap:anywhere}
+  .planning-card>small{display:block;font-size:9px;line-height:1.4;color:#a4bacb}
+  .planning-card.attention{border-color:#8e623f;background:linear-gradient(145deg,#3b2a2b,#222b36)}
+  .planning-card.attention>strong{color:#ffc58b}
+  .planning-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:14px 0 10px}
+  .planning-toolbar h3{font-size:13px;font-weight:500;margin:0;color:#d6e8f5}
+  .planning-small-button,.planning-fit,.planning-action{font:inherit;font-size:10px;border:1px solid #3e8592;background:#153542;color:#8de0de;border-radius:5px;padding:6px 8px;cursor:pointer;text-decoration:none}
+  .planning-fit{margin:0 0 12px;min-height:32px;font-size:11px}
+  .planning-fit:disabled{opacity:.4;cursor:default}
+  .planning-filters{padding:10px 12px;border:1px solid #2e465a;border-radius:6px;background:#132737;font-size:11px}
+  .planning-filters>summary{cursor:pointer;color:#c0d6e8}
+  .planning-filters input,.planning-filters select{width:100%;font:inherit;font-size:12px;padding:8px;border:1px solid #365268;background:#0e202e;color:#deedf8;border-radius:5px;margin-top:7px;min-height:34px}
+  .planning-filter{display:block;margin-top:10px;color:var(--muted)}
+  .planning-result-count{font-size:11px;color:var(--muted);margin:14px 0 8px}
+  .planning-results-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:10px 0}
+  .planning-results-bar .planning-result-count{margin:0}
+  .planning-results-bar .planning-fit{margin:0;min-height:29px;white-space:nowrap}
+  .planning-table-wrap{width:100%;overflow-x:auto;border:1px solid #294c61;border-radius:7px;margin:2px 0 12px}
+  .planning-table{width:100%;border-collapse:collapse;font-size:11px;line-height:1.4}
+  .planning-table th{font-size:9px;text-transform:uppercase;background:#17394e;color:#d0e3f4;font-weight:500;padding:10px 7px;text-align:left;white-space:normal}
+  .planning-table td{padding:8px 7px;border-top:1px solid #294557;vertical-align:top;background:#102432;color:#cbdde9}
+  .planning-table tr:nth-child(even) td{background:#142a39}
+  .planning-table .planning-number{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;color:#e7eef6}
+  .planning-facility{font:inherit;color:#dcebf7;background:none;border:0;padding:0;text-align:left;cursor:pointer;line-height:1.4}
+  button.planning-facility:hover{text-decoration:underline;color:#7ee2d7}
+  .planning-unmapped{display:block;color:#b7a78b;font-size:9px;margin-top:5px}
+  .planning-judgment{display:block;padding:4px 5px;border-radius:4px;font-size:10px;background:#5d492b;color:#ffe0a0;min-width:65px}
+  .planning-judgment.critical{background:#6a3035;color:#ffd1d1}
+  .planning-judgment.safe{background:#204d45;color:#b3ead7}
+  .planning-table .planning-safe{color:#9edcc6;font-size:10px}
+  .planning-action{display:block;white-space:nowrap;text-align:center}
+  .planning-action.has-plan{background:#20554a;color:#bff2d4;border-color:#448f75}
+  .planning-action:hover{background:#245363}
+  .planning-plan{display:block;font-size:10px;line-height:1.5;color:#b7d8cb;margin-top:7px;overflow-wrap:anywhere;max-width:130px}
+  .planning-note{font-size:10px;line-height:1.65;color:var(--muted);margin:12px 0}
+  .planning-source{display:inline-block;font-size:11px;color:#6bdbd0;margin:4px 0}
+  .planning-warning{color:#ffd18e;font-size:11px;line-height:1.6;padding:10px;border-left:2px solid #bb854b;background:#312d25;margin:12px 0}
+  @media(max-width:1000px) and (min-width:701px){.planning-open #side{width:460px;flex-basis:460px}.planning-panel{padding-left:15px;padding-right:15px}}
+  @media(max-width:700px){.planning-open #side{width:100%;height:58dvh;flex:0 0 58dvh}.planning-menu{margin:9px 0}.planning-menu select{padding:7px}.planning-panel h2{font-size:18px}.planning-cards{margin-top:12px}.planning-table th,.planning-table td{padding:8px 5px}.planning-card>strong{font-size:20px}}
 </style>
 </head>
 <body>
@@ -673,6 +731,7 @@
   <aside id="side" aria-label="Map workspace">
     <header class="side-head">
       <div class="brand-row"><span class="brand-mark">SPX</span><span class="view-tag" id="viewLabel">Indonesia</span></div>
+      <div class="planning-menu" id="planningMenu" hidden><label for="socWorkspace">Workspace</label><select id="socWorkspace"><option value="operations">Operations map</option><option value="campaign">Campaign preparation</option><option value="capacity">Long-term capacity planning</option></select></div>
       <h1>Operations map</h1>
       <div class="head-meta"><span><b id="total">0</b> facilities</span><button id="dataHealthBtn" class="health-link" type="button">Checking feeds…</button></div>
       <nav class="workspace-tabs" role="tablist" aria-label="Map workspace sections">
@@ -683,6 +742,8 @@
       </nav>
     </header>
     <div class="side-scroll">
+      <section id="panelCampaign" class="workspace-panel planning-panel" aria-label="Campaign preparation" hidden></section>
+      <section id="panelCapacity" class="workspace-panel planning-panel" aria-label="Long-term capacity planning" hidden></section>
       <section id="panelUpdates" role="tabpanel" aria-labelledby="tabUpdates" class="workspace-panel">
         <div class="overview-cards" aria-label="Update categories">
           <button type="button" data-update-scope="mapped" aria-pressed="false"><b id="confirmedCount">—</b><span>Confirmed</span></button>
@@ -849,6 +910,9 @@
 <script>__NAVIGATION__</script>
 <script>__STUCK_UI__</script>
 <script>__FACILITY_INSIGHTS__</script>
+<script>__CAPACITY_PLANNING__</script>
+<!-- SOC account only; filled in server memory after login. -->
+<script id="capacity-planning" type="application/json">null</script>
 <!-- Filled in memory after General login. Repository/static builds contain no tracker data. -->
 <script id="stuck-tracker" type="application/json">null</script>
 <script id="data" type="application/json">__DATA__</script>
@@ -2164,6 +2228,7 @@
 
   var updateLimit = 4;
   function switchSidebar(name, focus){
+    setPlanningWorkspace('operations');
     var tabs=Array.from(document.querySelectorAll('[data-sidebar-tab]'));
     tabs.forEach(function(tab){
       var active=tab.dataset.sidebarTab===name;
@@ -2632,6 +2697,39 @@
   map.on('moveend zoomend', tallyView);
 
   /* ---------------- search ---------------- */
+  var PLANNING=JSON.parse(document.getElementById('capacity-planning').textContent);
+  var planningChoice=document.getElementById('socWorkspace'),planningMarks=L.layerGroup().addTo(map);
+  function setPlanningWorkspace(value){
+    var menu=document.getElementById('socWorkspace');if(!menu)return;
+    if(!PLANNING)value='operations';menu.value=value;
+    document.getElementById('app').classList.toggle('planning-open',value!=='operations');
+    document.querySelector('.workspace-tabs').hidden=value!=='operations';
+    document.querySelectorAll('[data-sidebar-tab]').forEach(function(tab){document.getElementById(tab.getAttribute('aria-controls')).hidden=value!=='operations'||tab.getAttribute('aria-selected')!=='true';});
+    document.getElementById('panelCampaign').hidden=value!=='campaign';document.getElementById('panelCapacity').hidden=value!=='capacity';
+    if(planningMarks)planningMarks.clearLayers();
+    try{if(PLANNING)sessionStorage.setItem('spx-soc-workspace',value);}catch(e){}
+    map.invalidateSize({pan:false});if(layer){layer.redraw();tallyView();}
+  }
+  function selectPlanningFacility(i){
+    planningMarks.clearLayers();clearNetwork();clearEventSelection();
+    on[2]=true;ul.querySelectorAll('input')[2].checked=true;setMode('points');
+    map.setView([lat[i],lng[i]],10,{animate:false});layer.redraw();openStation(i);
+  }
+  if(PLANNING){
+    document.getElementById('planningMenu').hidden=false;
+    ['campaign','capacity'].forEach(function(kind){SPXPlanning.mount(document.getElementById(kind==='campaign'?'panelCampaign':'panelCapacity'),PLANNING[kind],kind,RAW,{
+      onSelect:selectPlanningFacility,
+      onFit:function(rows){
+        clearNetwork();clearEventSelection();setMode('points');planningMarks.clearLayers();
+        var ids=Array.from(new Set(rows.map(function(r){return r.station_index;}))),color=kind==='campaign'?'#ffb466':'#42d9d3';
+        ids.forEach(function(i){var label=document.createElement('span');label.textContent=nameOf[i];L.circleMarker([lat[i],lng[i]],{radius:7,color:color,weight:2,fillOpacity:.2}).bindTooltip(label).on('click',function(){selectPlanningFacility(i);}).addTo(planningMarks);});
+        if(ids.length)map.fitBounds(L.latLngBounds(ids.map(function(i){return [lat[i],lng[i]];})).pad(.16),{maxZoom:10});
+      }
+    });});
+    planningChoice.addEventListener('change',function(){setPlanningWorkspace(planningChoice.value);});
+    var savedWorkspace='operations';try{savedWorkspace=sessionStorage.getItem('spx-soc-workspace')||'operations';}catch(e){}
+    setPlanningWorkspace(['operations','campaign','capacity'].includes(savedWorkspace)?savedWorkspace:'operations');
+  }
   if(GENERAL_VIEW)SPXStuck.renderTopStuck(STUCK,document.getElementById('stuckTopTen'),RAW,function(i){
     on[typ[i]]=true;ul.querySelectorAll('input')[typ[i]].checked=true;
     clearEventSelection();setMode('points');

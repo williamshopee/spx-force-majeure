@@ -1,5 +1,6 @@
 // Exercise the actual list renderer without loading Leaflet or external tiles.
 const assert = require('node:assert/strict');
+require('./test_capacity_planning.cjs');
 const fs = require('node:fs');
 const vm = require('node:vm');
 class Element {

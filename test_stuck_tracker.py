@@ -231,6 +231,24 @@ class TrackerTests(unittest.TestCase):
             url = session.get.call_args_list[1].args[0]
             self.assertTrue(url.endswith("%27Summary%27%27s%20Tab%27%21A1%3AP1000"), "the bounded read stops before employee contact column Q")
             self.assertEqual(session.get.call_args.kwargs["params"]["valueRenderOption"], "FORMATTED_VALUE")
+            batch = MagicMock(status_code=200)
+            batch.json.return_value = {"valueRanges":[{"values":[["Facility Name"],["Example DC"]]}, {"values":[["Metric"],["10"]]}]}
+            session.get.side_effect = [meta,batch]
+            blocks, title = read_sheet(SETTINGS, {}, ranges=("B1:B300","U1:AB300"))
+            self.assertEqual(blocks, [[["Facility Name"],["Example DC"]],[["Metric"],["10"]]])
+            self.assertTrue(session.get.call_args.args[0].endswith("/values:batchGet"))
+            self.assertEqual(session.get.call_args.kwargs["params"]["ranges"],
+                             ["'Summary''s Tab'!B1:B300","'Summary''s Tab'!U1:AB300"])
+            for invalid in (("A:A",),("A1:ZZ999",),("D8:A1",)):
+                with self.assertRaises(TrackerError):read_sheet(SETTINGS, {},ranges=invalid)
+            batch.json.return_value={"valueRanges":[]}
+            session.get.side_effect=[meta,batch]
+            with self.assertRaisesRegex(TrackerError,"incomplete"):
+                read_sheet(SETTINGS,{},ranges=("A1:A3",))
+            batch.json.return_value={"valueRanges":[{"values":[["name"]]*300}]}
+            session.get.side_effect=[meta,batch]
+            with self.assertRaisesRegex(TrackerError,"row limit"):
+                read_sheet(SETTINGS,{},ranges=("A1:A300",))
             session.get.side_effect = [MagicMock(status_code=403)]
             with self.assertRaisesRegex(TrackerError, "denied access"):
                 read_sheet(SETTINGS, {})
