@@ -28,7 +28,8 @@
     var timeLabel=el('label','forecast-time-label','Forecast time · WIB'),times=el('select');times.setAttribute('aria-label','Forecast time in WIB');timeLabel.appendChild(times);controls.appendChild(timeLabel);host.appendChild(controls);
     var legend=el('div','forecast-legend');[['light','Light rain'],['moderate','Moderate'],['heavy','Heavy'],['storm','Thunderstorm'],['other','Other weather']].forEach(function(item){var label=el('span',null,item[1]);label.style.borderLeft='3px solid '+COLORS[item[0]];legend.appendChild(label);});host.appendChild(legend);
     var count=el('p','muted-note');host.appendChild(count);
-    var locations=el('div','forecast-locations');host.appendChild(locations);var detail=el('section','forecast-detail');detail.setAttribute('aria-label','Selected village forecast');host.appendChild(detail);
+    var picker=el('details','forecast-picker'),pickerTitle=el('summary'),locations=el('div','forecast-locations');picker.appendChild(pickerTitle);picker.appendChild(locations);host.appendChild(picker);
+    var detail=el('section','forecast-detail');detail.setAttribute('aria-label','Selected village forecast');host.appendChild(detail);
     var note=el('details','settings-group');note.appendChild(el('summary',null,'Source and coverage'));
     note.appendChild(el('p','muted-note','Source: BMKG (Badan Meteorologi, Klimatologi, dan Geofisika). Weather conditions are forecast categories, not observed rainfall or confirmed delivery disruptions. Each point represents the named village; no weather surface is interpolated between points.'));
     note.appendChild(el('p','muted-note','An area request samples up to 12 village centers. A facility lookup uses the nearest available village center within 25 km, with distance shown. This does not establish that the facility is inside that village.'));
@@ -64,8 +65,9 @@
       if(!allTimes.includes(valid))valid=allTimes[0]||'';times.replaceChildren();
       allTimes.forEach(function(v){var o=el('option',null,time(v)+' WIB');o.value=v;times.appendChild(o);});times.value=valid;times.disabled=!allTimes.length;controls.hidden=!rows.length;legend.hidden=!rows.length;
       markers.clearLayers();locations.replaceChildren();var shown=0;
+      picker.hidden=rows.length<2;pickerTitle.textContent='Choose forecast village ('+rows.length+')';
       rows.forEach(function(row){var p=at(row,valid),cat=category(p&&p.condition),usable=p&&Number.isFinite(row.lat)&&Number.isFinite(row.lon);
-        var button=el('button','forecast-location',row.village||row.code);button.type='button';button.appendChild(el('small',null,p?p.condition:row.message||'No forecast at this time'));button.addEventListener('click',function(){drawDetail(row);if(usable)map.setView([row.lat,row.lon],Math.max(map.getZoom(),10));});locations.appendChild(button);
+        var button=el('button','forecast-location',row.village||row.code);button.type='button';button.appendChild(el('small',null,p?p.condition:row.message||'No forecast at this time'));button.addEventListener('click',function(){drawDetail(row);picker.open=false;if(usable)map.setView([row.lat,row.lon],Math.max(map.getZoom(),10));});locations.appendChild(button);
         if(!enabled||!usable||(rainOnly&&cat==='other'))return;
         shown++;var tooltip=el('span',null,(row.village||row.code)+' · '+p.condition+' · '+time(valid)+' WIB');
         L.circleMarker([row.lat,row.lon],{radius:9,color:COLORS[cat],weight:2,fillColor:COLORS[cat],fillOpacity:.65,dashArray:row.status==='ok'?null:'3 3',bubblingMouseEvents:false}).bindTooltip(tooltip).on('click',function(){options.onActivate();drawDetail(row);}).addTo(markers);
