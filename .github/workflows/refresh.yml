@@ -14,6 +14,11 @@ on:
       - admin_boundaries.py
       - admin_boundaries.json.gz
       - weather_cap.py
+      - weather_forecast.py
+      - weather_forecast.js
+      - forecast_locations.json.gz
+      - test_weather_forecast.py
+      - test_weather_forecast.cjs
       - source_freshness.py
       - build_map.py
       - navigation.js
@@ -73,7 +78,7 @@ jobs:
 
       - name: Check news ingestion and map controls
         run: |
-          python -m unittest test_news test_news_estimates test_map_upgrades test_stuck_tracker test_capacity_planning test_planning_responses -v
+          python -m unittest test_news test_news_estimates test_map_upgrades test_stuck_tracker test_capacity_planning test_planning_responses test_weather_forecast -v
           node test_news_ui.cjs
 
       - name: Run ingest
