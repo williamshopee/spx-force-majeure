@@ -1,5 +1,46 @@
 # SPX force-majeure watch
 
+## General map: BMKG rain forecasts
+
+General has a **Forecast** tab and a **BMKG rain forecast near this facility**
+button in facility popups. Search a facility or zoom in and **Load this map
+area**. This loads at most 12 sampled village centers in the visible area,
+with a time selector, rain-category point overlay, and a three-day timeline.
+Forecasts are separate from confirmed events, exposure/SLA calculations, and
+impact CSVs. They do not establish an operational disruption. The interface
+displays weather conditions as reported by BMKG; it does not convert the
+undocumented `tp` field into rainfall totals or thresholds.
+
+Source: [BMKG open forecast API](https://data.bmkg.go.id/prakiraan-cuaca/),
+three-hourly forecasts, updated twice daily, with visible BMKG attribution.
+The General app fetches on demand through its server using a strict ADM4
+allowlist. It caches each village for six hours (failed checks retry after
+five minutes), retains labeled last-good periods on failures, and removes
+expired periods from the point overlay. The process-wide fetch allowance is
+12 requests/minute with 1.1-second spacing and a 25-second per-action budget,
+leaving headroom for the app's other BMKG requests under the published limit
+of 60 requests/minute/IP. No forecast requests run in public GitHub workflows.
+An active session rechecks loaded forecasts when due; a restarted server
+requires loading the desired area again.
+
+Village lookup is a compact, pinned snapshot of
+[rafiyq/wilayah v0.6.2](https://github.com/rafiyq/wilayah), an MIT-licensed
+Kemendagri/BIG-derived center lookup. See `FORECAST-LOCATIONS-LICENSE` and the
+source/hash metadata in `forecast_locations.json.gz`. The package contains
+82,279 usable Indonesia village centers. Invalid/out-of-bounds locations are
+excluded. Some upstream centers are district fallbacks; nearest-center
+matching does not prove village containment. A facility lookup uses the
+nearest center within 25 km and shows its distance. The actual BMKG response
+must match the ADM4 code, return valid Indonesia coordinates/time zone, and
+remain within 25 km of the selected facility before it is displayed. Changed
+or unsupported village codes produce an unavailable state, never guessed
+forecasts. Village forecast times use WIB/WITA/WIT; the shared map-time selector
+is labeled WIB. General forecast payloads are null in SOC builds.
+
+BNPB news discovery now checks up to 20 relevant recent index links per run
+within a 45-second budget, retaining the existing 72-hour window, publication
+timestamps, partial-failure labels, source links, and unverified news status.
+
 ## SOC planning workspaces
 
 The **SOC map only** has a Workspace selector for **Operations map**, **Campaign preparation**, and **Long-term capacity planning**. General builds retain a null planning payload. Source values are read after SOC login and embedded in memory; public builds, GitHub workflows and event/state files never receive private planning data. Explicit SOC response submissions store their selected facility's campaign context in the private response workbook and its on-demand CSV.

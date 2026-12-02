@@ -666,6 +666,17 @@
     .net-hint{font-size:10px;right:10px;top:10px;max-width:150px}
   }
 
+  .general-forecast .workspace-tabs{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .general-forecast .workspace-tabs button{padding-left:2px;padding-right:2px;font-size:11px}
+  .forecast-search,.forecast-time-label select{width:100%;padding:10px;background:#102737;border:1px solid #35556b;border-radius:6px;color:#e0edf5;font:inherit;font-size:12px}
+  .forecast-search-results button,.forecast-location{display:block;width:100%;text-align:left;background:#142b3a;border:1px solid #2a475c;border-radius:5px;padding:10px;margin:6px 0;color:#d6e8f5;cursor:pointer;font:inherit;font-size:12px}
+  .forecast-location small{display:block;margin-top:4px;color:#a9c0d1;font-size:10px}
+  .forecast-time-label{display:block;color:#adcadb;font-size:11px;margin:10px 0}.forecast-time-label select{display:block;margin-top:7px}
+  .forecast-legend{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}.forecast-legend span{padding-left:6px;font-size:10px;color:#adc5d5}
+  .forecast-detail{border-top:1px solid #355267;padding-top:15px;margin-top:20px}.forecast-detail h3{font-size:15px;color:#d2e8f7}
+  .forecast-stamp{font-size:10px;color:#9cb4c6;margin:12px 0;line-height:1.6}.forecast-match,.forecast-warning{font-size:11px;line-height:1.6;padding:10px;border-left:2px solid #73b8d3;background:#16313e;color:#c9e6f1}.forecast-warning{border-color:#d5aa68;color:#f1d2a4}
+  .forecast-table{width:100%;border-collapse:collapse;font-size:11px;margin:12px 0}.forecast-table th,.forecast-table td{padding:9px 5px;border-bottom:1px solid #2a465b;text-align:left}.forecast-table th{font-weight:500;color:#acc6d8}.forecast-table td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}.forecast-detail a,#panelForecast details a{color:#8bcbe5;font-size:11px}
+  .forecast-popup-button{width:100%;margin-top:12px;background:#16394b;border:1px solid #416e88;border-radius:5px;color:#bde6fa;padding:9px;font:inherit;font-size:11px;cursor:pointer}
   .planning-menu{margin:14px 0 9px}
   .planning-menu label{display:block;color:var(--muted);font-size:10px;margin-bottom:5px;text-transform:uppercase;letter-spacing:.07em}
   .planning-menu select{width:100%;font:inherit;font-size:12px;padding:9px 10px;border:1px solid #34526a;background:#112a3b;color:#dfebf5;border-radius:6px;min-height:38px}
@@ -739,11 +750,13 @@
         <button id="tabFacilities" role="tab" aria-selected="false" aria-controls="panelFacilities" data-sidebar-tab="Facilities" tabindex="-1" type="button">Facilities</button>
         <button id="tabNavigate" role="tab" aria-selected="false" aria-controls="panelNavigate" data-sidebar-tab="Navigate" tabindex="-1" type="button">Navigate</button>
         <button id="tabLayers" role="tab" aria-selected="false" aria-controls="panelLayers" data-sidebar-tab="Layers" tabindex="-1" type="button">Layers</button>
+        <button id="tabForecast" role="tab" aria-selected="false" aria-controls="panelForecast" data-sidebar-tab="Forecast" tabindex="-1" type="button" hidden>Forecast</button>
       </nav>
     </header>
     <div class="side-scroll">
       <section id="panelCampaign" class="workspace-panel planning-panel" aria-label="Campaign preparation" hidden></section>
       <section id="panelCapacity" class="workspace-panel planning-panel" aria-label="Long-term capacity planning" hidden></section>
+      <section id="panelForecast" role="tabpanel" aria-labelledby="tabForecast" class="workspace-panel" hidden></section>
       <section id="panelUpdates" role="tabpanel" aria-labelledby="tabUpdates" class="workspace-panel">
         <div class="overview-cards" aria-label="Update categories">
           <button type="button" data-update-scope="mapped" aria-pressed="false"><b id="confirmedCount">—</b><span>Confirmed</span></button>
@@ -877,6 +890,7 @@
           <label class="layer-toggle"><span><b>BMKG weather warnings</b><small>All valid warning areas · blue</small></span><input type="checkbox" id="bmkgWarningsOn"></label>
           <p class="muted-note">Selecting an update always shows its area. Use these switches to display all areas together.</p>
           <p id="weatherStatus" class="muted-note"></p>
+          <button id="forecastOpen" type="button" class="secondary-button" hidden>BMKG rain forecasts</button>
         </div>
         <div class="settings-group"><h3>Data &amp; sources</h3><details class="src" id="fmSources"></details></div>
         <section class="settings-group" id="stuckSourceStatus" hidden aria-label="L&D Stuck tracker connection"></section>
@@ -911,6 +925,8 @@
 <script>__STUCK_UI__</script>
 <script>__FACILITY_INSIGHTS__</script>
 <script>__CAPACITY_PLANNING__</script>
+<script>__WEATHER_FORECAST__</script>
+<script id="weather-forecast" type="application/json">null</script>
 <!-- SOC account only; filled in server memory after login. -->
 <script id="capacity-planning" type="application/json">null</script>
 <!-- Filled in memory after General login. Repository/static builds contain no tracker data. -->
@@ -1058,6 +1074,8 @@
   // SOC capacity profile, present only on the SOC Map build.
   var STUCK = JSON.parse(document.getElementById('stuck-tracker').textContent);
   var GENERAL_VIEW = !NET;
+  var FORECAST=JSON.parse(document.getElementById('weather-forecast').textContent),forecastController=null;
+  var FORECAST_ENABLED=GENERAL_VIEW&&FORECAST!==null;
   var THRESHOLD_INDICES = SPXStuck.thresholdIndices(STUCK,RAW);
   SPXStuck.renderStatus(STUCK,document.getElementById('stuckSourceStatus'));
   var PROF = null;
@@ -1573,6 +1591,10 @@
       }}));
     var stuck = SPXStuck.createSection(STUCK,i,typ[i]);
     if(stuck)el.appendChild(stuck);
+    if(FORECAST_ENABLED&&forecastController){
+      var forecastButton=document.createElement('button');forecastButton.type='button';forecastButton.className='forecast-popup-button';forecastButton.textContent='BMKG rain forecast near this facility';
+      forecastButton.addEventListener('click',function(){map.closePopup();forecastController.facility(i);});el.appendChild(forecastButton);
+    }
     var prof = profSection(i);
     if (prof) el.appendChild(prof);
     
@@ -2229,13 +2251,14 @@
   var updateLimit = 4;
   function switchSidebar(name, focus){
     setPlanningWorkspace('operations');
-    var tabs=Array.from(document.querySelectorAll('[data-sidebar-tab]'));
+    var tabs=Array.from(document.querySelectorAll('[data-sidebar-tab]')).filter(function(tab){return !tab.hidden;});
     tabs.forEach(function(tab){
       var active=tab.dataset.sidebarTab===name;
       tab.setAttribute('aria-selected',String(active)); tab.tabIndex=active?0:-1;
       document.getElementById(tab.getAttribute('aria-controls')).hidden=!active;
       if(active && focus)tab.focus();
     });
+    if(FORECAST_ENABLED)try{sessionStorage.setItem('spx-general-sidebar',name);}catch(e){}
   }
   function clearEventSelection(){
     EV=null; IMP.on=false; airHit=null;
@@ -2636,7 +2659,8 @@
       updateSnapshotStatus(lastGood);
     }
   },30000);
-  document.querySelectorAll('[data-sidebar-tab]').forEach(function(tab,index,tabs){
+  document.getElementById('tabForecast').hidden=!FORECAST_ENABLED;
+  Array.from(document.querySelectorAll('[data-sidebar-tab]')).filter(function(tab){return !tab.hidden;}).forEach(function(tab,index,tabs){
     tab.addEventListener('click',function(){switchSidebar(tab.dataset.sidebarTab,false);});
     tab.addEventListener('keydown',function(event){
       var target=event.key==='ArrowRight'?(index+1)%tabs.length:event.key==='ArrowLeft'?(index+tabs.length-1)%tabs.length:
@@ -2739,6 +2763,21 @@
     clearEventSelection();setMode('points');
     map.setView([lat[i],lng[i]],14,{animate:false});layer.redraw();openStation(i);
   });
+  if(FORECAST_ENABLED){
+    document.getElementById('app').classList.add('general-forecast');document.getElementById('forecastOpen').hidden=false;
+    var priorView=null;try{priorView=JSON.parse(sessionStorage.getItem('spx-general-map-view'));}catch(e){}
+    map.on('moveend',function(){try{var c=map.getCenter();sessionStorage.setItem('spx-general-map-view',JSON.stringify({center:[c.lat,c.lng],zoom:map.getZoom()}));}catch(e){}});
+    forecastController=SPXForecast.create({host:document.getElementById('panelForecast'),map:map,L:L,stations:RAW,snapshot:FORECAST,
+      onActivate:function(){switchSidebar('Forecast',false);},
+      onRequest:function(event){
+        if(event.type==='forecast_facility'){var s=RAW[event.station_index];if(s)map.setView([s[1],s[2]],10,{animate:false});}
+        event.nonce=typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+'_'+Math.random().toString(36).slice(2);
+        window.parent.postMessage({type:'spx:forecast-request',request:event},'*');
+      }});
+    document.getElementById('forecastOpen').addEventListener('click',function(){switchSidebar('Forecast',false);});
+    var priorTab='Updates';try{priorTab=sessionStorage.getItem('spx-general-sidebar')||'Updates';}catch(e){}
+    if(['Updates','Facilities','Navigate','Layers','Forecast'].includes(priorTab))switchSidebar(priorTab,false);
+  }
   var q = document.getElementById('q'), hits = document.getElementById('hits');
   function closeHits(){ hits.classList.remove('on'); hits.innerHTML = ''; q.setAttribute('aria-expanded', 'false'); }
   q.addEventListener('input', function(){
@@ -2788,6 +2827,7 @@
   var all = [];
   for (var i3 = 0; i3 < N; i3++) all.push([lat[i3], lng[i3]]);
   map.fitBounds(L.latLngBounds(all).pad(0.02), {animate:false});
+  if(FORECAST_ENABLED&&priorView&&Array.isArray(priorView.center)&&priorView.center.length===2&&priorView.center.every(Number.isFinite)&&Number.isFinite(priorView.zoom))map.setView(priorView.center,Math.max(3,Math.min(17,priorView.zoom)),{animate:false});
   tallyView();
 })();
 </script>

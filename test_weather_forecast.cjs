@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),vm=require('node:vm'),fs=require('node:fs');
+const ctx={Intl,Date,URL};vm.createContext(ctx);vm.runInContext(fs.readFileSync('weather_forecast.js','utf8'),ctx);
+const api=ctx.SPXForecast,now=Date.parse('2026-12-02T12:00:00Z');
+assert.equal(api.category('Hujan Ringan'),'light');assert.equal(api.category('Hujan Sedang'),'moderate');
+assert.equal(api.category('Hujan Lebat'),'heavy');assert.equal(api.category('Hujan Petir'),'storm');assert.equal(api.category('Cerah'),'other');
+const row={periods:[{valid_at:'2026-12-02T11:00:00Z',condition:'Expired'},{valid_at:'2026-12-02T13:00:00Z',condition:'Hujan Ringan'}]};
+assert.equal(api.future(row,now).length,1);assert.equal(api.at(row,'2026-12-02T11:00:00Z',now),null);
+assert.equal(api.at(row,'2026-12-02T13:00:00Z',now).condition,'Hujan Ringan');
+assert.match(api.time('2026-12-02T13:00:00Z','Asia/Jakarta'),/20:00/);
+assert.match(api.time('2026-12-02T13:00:00Z','Asia/Jayapura'),/22:00/);
+assert.equal(api.sourceLink('javascript:alert(1)','bad'),null);
+assert.equal(api.sourceLink('31.71.03.1001?inject=x','bad'),null);
+console.log('Forecast UI: BMKG categories, explicit time zones, expired periods and source URL restrictions passed.');

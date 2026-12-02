@@ -25,6 +25,7 @@ from build_map import load_stations
 from stuck_tracker import SnapshotStore, embed_snapshot, refresh_due
 from capacity_planning import PlanningStore, embed_planning
 from planning_responses import ResponseStore, ResponseError, campaign_row, make_response, URL as RESPONSES_URL
+from weather_forecast import ForecastStore, ForecastError, request_codes, embed_forecasts, distance, forecast_due
 from streamlit.components.v1 import declare_component
 
 st.set_page_config(
@@ -133,7 +134,7 @@ st.markdown("""
     [data-testid="stPopover"] > button p { font-size: 12px; }
     [data-testid="stPopoverBody"] { background: #122132; color: #dce8f1; }
     [data-testid="stPopoverBody"] [data-testid="stVerticalBlock"] { gap: 10px !important; }
-    iframe[title="st.iframe"], iframe[title$=".soc_map"] {
+    iframe[title="st.iframe"], iframe[title$=".soc_map"], iframe[title$=".general_map"] {
         display: block; width: 100%; height: calc(100dvh - 48px) !important;
         min-height: 0 !important; border: none; margin: 0;
     }
@@ -361,13 +362,46 @@ def visible_event(ev):
     return active_warning(ev)
 
 
+@st.cache_resource
+def forecast_store(revision):
+    return ForecastStore()
+
+
+def load_forecast_request(event=None):
+    revision=hashlib.sha256((HERE / "weather_forecast.py").read_bytes()).hexdigest()
+    snapshot=st.session_state.get("forecast_snapshot", {"rows":[]})
+    try:
+        if event is not None:
+            codes, selection=request_codes(event,load_stations(HERE / "latlong.csv"))
+        else:
+            codes=[r["code"] for r in snapshot.get("rows",[])][:12]
+            selection=snapshot.get("selection",{})
+        if not codes:
+            return snapshot
+        with st.spinner("Loading BMKG forecasts…"):
+            rows=forecast_store(revision).get_many(codes)
+        if selection.get("facility"):
+            selection={**selection,"code":codes[0]}
+            if rows and rows[0].get("lat") is not None:
+                km=distance([selection["facility_lat"],selection["facility_lon"]],[rows[0]["lat"],rows[0]["lon"]])
+                if km>25:
+                    raise ForecastError("The BMKG forecast point is more than 25 km from this facility. Load a local map area to review nearby villages.")
+                selection["distance_km"]=round(km,2)
+        ok=sum(r.get("status")=="ok" for r in rows)
+        return {"rows":rows,"selection":selection,"message":f"{ok} of {len(rows)} locations checked successfully. Select a point or village for the 3-day timeline."}
+    except ForecastError as error:
+        return {**snapshot,"message":str(error)}
+
+
 # Keep account controls outside the map; the map owns all filters and analysis.
 ts = time_bucket()
 incoming_plan = st.session_state.get("soc_map")
 response_busy = VIEW == "soc" and (bool(st.session_state.get("pending_plan")) or
     (isinstance(incoming_plan, dict) and incoming_plan.get("type") == "planning_input" and
      incoming_plan.get("nonce") != st.session_state.get("last_plan_event")))
-report = st.session_state.get("last_ingest_report") if response_busy else None
+incoming_forecast=st.session_state.get("general_map")
+forecast_busy=VIEW=="general" and isinstance(incoming_forecast,dict) and incoming_forecast.get("type") in ("forecast_facility","forecast_area") and incoming_forecast.get("nonce")!=st.session_state.get("last_forecast_event")
+report = st.session_state.get("last_ingest_report") if response_busy or forecast_busy else None
 if report is None:
     with st.spinner("Updating the map…"):
         report = cached_ingest(ts)
@@ -375,6 +409,14 @@ st.session_state["last_ingest_report"] = report
 events = load_events()
 tracker = load_tracker() if VIEW == "general" else None
 planning = load_planning() if VIEW == "soc" else None
+forecast = None
+if VIEW == "general":
+    if forecast_busy:
+        st.session_state["last_forecast_event"]=incoming_forecast.get("nonce")
+        st.session_state["forecast_snapshot"]=load_forecast_request(incoming_forecast)
+    elif st.session_state.pop("forecast_check_due",False):
+        st.session_state["forecast_snapshot"]=load_forecast_request()
+    forecast=st.session_state.get("forecast_snapshot", {"rows":[]})
 
 identity, account = st.columns([4, 1])
 identity.caption(f"{VIEW_NAME} · Indonesia")
@@ -424,15 +466,16 @@ with account.popover("Account"):
             st.code(report["stderr"] or report["stdout"] or "No output", language="text")
     st.caption("Use Updates to review events, Facilities to search, Navigate for directions, and Layers for overlays and source freshness.")
     if st.button("Sign out", use_container_width=True):
-        for key in ("team", "map_view", "pending_plan", "last_plan_event", "planning_response_csv", "last_ingest_report"):
+        for key in ("team", "map_view", "pending_plan", "last_plan_event", "planning_response_csv", "last_ingest_report", "forecast_snapshot", "last_forecast_event", "forecast_check_due"):
             st.session_state.pop(key, None)
         st.rerun()
 
 map_revision = tuple((name, (HERE / name).stat().st_mtime_ns)
-                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv")
+                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv", "weather_forecast.py", "weather_forecast.js", "forecast_locations.json.gz")
                      if (HERE / name).exists())
 html = embed_snapshot(cached_map(ts, VIEW, map_revision), tracker, VIEW)
 html = embed_planning(html, planning, VIEW)
+html = embed_forecasts(html, forecast, VIEW)
 if html:
     if VIEW == "soc":
         soc_map = declare_component("soc_map", path=str(HERE / "soc_map_component"))
@@ -447,7 +490,8 @@ if html:
         if st.session_state.get("pending_plan"):
             response_form()
     else:
-        st.components.v1.html(html, height=920, scrolling=False)
+        general_map=declare_component("general_map",path=str(HERE / "soc_map_component"))
+        general_map(html=html,key="general_map",default=None)
 else:
     st.error("Map could not be built.")
 
@@ -463,11 +507,14 @@ def watch_snapshot():
     if VIEW == "soc" and st.session_state.get("pending_plan"):
         return
     revision = tuple((name, (HERE / name).stat().st_mtime_ns)
-                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv")
+                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv", "weather_forecast.py", "weather_forecast.js", "forecast_locations.json.gz")
                      if (HERE / name).exists())
     if (time_bucket(), revision) != st.session_state.get("map_refresh_checkpoint"):
         st.rerun()
     if VIEW == "general" and refresh_due(tracker):
+        st.rerun()
+    if VIEW == "general" and forecast_due(st.session_state.get("forecast_snapshot")):
+        st.session_state["forecast_check_due"]=True
         st.rerun()
     if VIEW == "soc" and planning and any(refresh_due(s) for s in planning.values()):
         st.rerun()

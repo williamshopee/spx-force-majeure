@@ -2,6 +2,7 @@
 const assert = require('node:assert/strict');
 require('./test_capacity_planning.cjs');
 require('./test_soc_map_component.cjs');
+require('./test_weather_forecast.cjs');
 const fs = require('node:fs');
 const vm = require('node:vm');
 class Element {

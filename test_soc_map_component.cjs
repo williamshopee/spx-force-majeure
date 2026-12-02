@@ -16,6 +16,13 @@ assert.equal(messages.length,before,'unrelated frames and malformed events are r
 handler({source:child,data:{...event,email:'not forwarded',plan:'not forwarded'}});
 assert.equal(messages.at(-1).type,'streamlit:setComponentValue');
 assert.deepEqual(Object.keys(messages.at(-1).value).sort(),['nonce','source_row','type']);
+const forecastBefore=messages.length;
+handler({source:{},data:{type:'spx:forecast-request',request:{type:'forecast_facility',station_index:1,nonce:'forecast_nonce'}}});
+assert.equal(messages.length,forecastBefore);
+handler({source:child,data:{type:'spx:forecast-request',request:{type:'forecast_facility',station_index:1,nonce:'forecast_nonce',url:'https://evil.test'}}});
+assert.deepEqual(Object.keys(messages.at(-1).value).sort(),['nonce','station_index','type']);
+handler({source:child,data:{type:'spx:forecast-request',request:{type:'forecast_area',bounds:[-7,106,-6,107],nonce:'area_nonce'}}});
+assert.equal(messages.at(-1).value.type,'forecast_area');
 handler({source:parent,data:{type:'streamlit:render',disabled:true,args:{html:'<p>Map</p>'}}});
 const disabledCount=messages.length;handler({source:child,data:event});assert.equal(messages.length,disabledCount);
 console.log('SOC map component: frame isolation, minimal selection events, disabled state and rerun preservation passed.');

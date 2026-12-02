@@ -127,9 +127,9 @@ sources:
     # Official Indonesia bulletins; no coordinates or SLA impact inferred.
     url: https://www.bnpb.go.id/berita
     lookback_hours: 72
-    max_articles: 8
+    max_articles: 20
     timeout_seconds: 5
-    fetch_budget_seconds: 30
+    fetch_budget_seconds: 45
     optional: true
 
   gdelt_news:
