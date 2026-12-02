@@ -1,7 +1,7 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><style>
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c1723}iframe{display:block;width:100%;height:100%;border:0}
-</style></head><body><iframe id="soc-map" title="SOC map" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe><script>
+</style></head><body><iframe id="soc-map" title="Interactive map" sandbox="allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe><script>
 /* Streamlit component protocol v1. No external JavaScript dependencies. */
 (function(){
   'use strict';
@@ -13,6 +13,14 @@ html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0c1723}ifr
       var args=data.args||{};enabled=!data.disabled;
       if(typeof args.html==='string'&&args.html!==lastHtml){lastHtml=args.html;map.srcdoc=args.html;}
       send('streamlit:setFrameHeight',{height:Math.max(300,window.innerHeight||880)});
+    }else if(event.source===map.contentWindow&&enabled&&data.type==='spx:forecast-request'){
+      var r=data.request||{};
+      if(typeof r.nonce==='string'&&/^[A-Za-z0-9_-]{8,80}$/.test(r.nonce)){
+        var value=null;
+        if(r.type==='forecast_facility'&&Number.isInteger(r.station_index)&&r.station_index>=0)value={type:r.type,nonce:r.nonce,station_index:r.station_index};
+        if(r.type==='forecast_area'&&Array.isArray(r.bounds)&&r.bounds.length===4&&r.bounds.every(Number.isFinite))value={type:r.type,nonce:r.nonce,bounds:r.bounds};
+        if(value)send('streamlit:setComponentValue',{dataType:'json',value:value});
+      }
     }else if(event.source===map.contentWindow&&enabled&&data.type==='spx:planning-input'){
       if(Number.isInteger(data.source_row)&&data.source_row>0&&typeof data.nonce==='string'&&/^[A-Za-z0-9_-]{8,80}$/.test(data.nonce)){
         send('streamlit:setComponentValue',{dataType:'json',value:{type:'planning_input',source_row:data.source_row,nonce:data.nonce}});
