@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T10:38:48+00:00",
+ "generated_at": "2026-12-02T10:40:16+00:00",
  "facility_count": 8853,
  "event_count": 11,
  "verified_event_count": 4,
@@ -11,57 +11,54 @@
    "state": "ok",
    "events": 16,
    "warnings": [],
-   "seconds": 0.23,
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00"
+   "seconds": 3.54,
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00"
   },
   {
    "source": "bmkg_cap",
    "state": "ok",
    "events": 0,
    "warnings": [],
-   "seconds": 1.51,
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00"
+   "seconds": 0.46,
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00"
   },
   {
    "source": "gdacs",
    "state": "ok",
    "events": 3,
    "warnings": [],
-   "seconds": 2.76,
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00"
+   "seconds": 2.98,
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00"
   },
   {
    "source": "petabencana_flood",
    "state": "ok",
    "events": 1,
    "warnings": [],
-   "seconds": 0.33,
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00"
+   "seconds": 0.27,
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00"
   },
   {
    "source": "magma_volcano",
    "state": "ok",
    "events": 27,
    "warnings": [],
-   "seconds": 1.49,
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00"
+   "seconds": 1.56,
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00"
   },
   {
    "source": "bnpb_news",
-   "state": "degraded",
+   "state": "ok",
    "events": 7,
-   "warnings": [
-    "https://www.bnpb.go.id/berita/banjir-cilacap-meluas-di-enam-kecamatan-perbaikan-tanggul-rawajaya-kerahkan-alat-berat: GET https://www.bnpb.go.id/berita/banjir-cilacap-meluas-di-enam-kecamatan-perbaikan-tanggul-rawajaya-kerahkan-alat-berat failed after 1 tries: The read operation timed out",
-    "https://www.bnpb.go.id/berita/update-penanganan-darurat-longsor-banjarnegara-fokus-pencarian-dua-korban-hilang-tim-gabungan-buka-akses-jalan-dan-layani-pengungsi: GET https://www.bnpb.go.id/berita/update-penanganan-darurat-longsor-banjarnegara-fokus-pencarian-dua-korban-hilang-tim-gabungan-buka-akses-jalan-dan-layani-pengungsi failed after 1 tries: The read operation timed out"
-   ],
-   "seconds": 30.08,
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:36:56+00:00"
+   "warnings": [],
+   "seconds": 17.46,
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00"
   },
   {
    "source": "gdelt_news",
@@ -70,15 +67,15 @@
    "retained_news": 0,
    "retained_warnings": 0,
    "error": "4 GDELT queries failed: GET https://api.gdeltproject.org/api/v2/doc/doc?query=%28banjir+OR+%22jalan+tertutup%22+OR+%22akses+terputus%22%29+sourcecountry%3Aindonesia&mode=artlist&format=json&timespan=48h&maxrecords=60&sort=datedesc failed after 1 tries: <urlopen error _ssl.c",
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
    "last_success_at": null
   },
   {
    "source": "overrides",
    "state": "ok",
    "events": 0,
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00"
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00"
   }
  ],
  "attribution": [
@@ -14275,7 +14272,7 @@
     "note": "Routing uses nearest-airport as a proxy unless lanes.csv is supplied. Counts are separate from the distance bands above."
    },
    "first_seen": "2026-11-30T16:16:42.487348+00:00",
-   "age_hours": 1.4,
+   "age_hours": 1.5,
    "impact": {
     "model": "polygon",
     "bands": [
@@ -14320,7 +14317,7 @@
    "polygons": [],
    "observed": [],
    "first_seen": "2026-11-29T16:33:21.745873+00:00",
-   "age_hours": 67.3,
+   "age_hours": 67.4,
    "impact": {
     "model": "radial",
     "bands": [
@@ -14479,7 +14476,7 @@
     "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
    },
    "first_seen": "2026-12-02T10:37:02.197358+00:00",
-   "age_hours": 3.9,
+   "age_hours": 4.0,
    "impact": {
     "model": "none",
     "bands": [],
@@ -26780,7 +26777,7 @@
     "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
    },
    "first_seen": "2026-12-02T10:37:02.197358+00:00",
-   "age_hours": 7.3,
+   "age_hours": 7.4,
    "impact": {
     "model": "none",
     "bands": [],
@@ -41247,8 +41244,7 @@
    "attribution": "BNPB",
    "notes": [
     "Official BNPB bulletin. Publication time is not the incident start time.",
-    "Location and operational impact require review. No impact zone or SLA change is inferred from this report.",
-    "Cached report: the news source is temporarily unavailable. Publication time has not been refreshed."
+    "Location and operational impact require review. No impact zone or SLA change is inferred from this report."
    ],
    "polygons": [],
    "observed": [],
@@ -43759,9 +43755,7 @@
     "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
    },
    "first_seen": "2026-11-29T16:33:21.745873+00:00",
-   "age_hours": 69.7,
-   "air": null,
-   "cached": true,
+   "age_hours": 69.8,
    "impact": {
     "model": "none",
     "bands": [],
@@ -43788,8 +43782,7 @@
    "attribution": "BNPB",
    "notes": [
     "Official BNPB bulletin. Publication time is not the incident start time.",
-    "Location and operational impact require review. No impact zone or SLA change is inferred from this report.",
-    "Cached report: the news source is temporarily unavailable. Publication time has not been refreshed."
+    "Location and operational impact require review. No impact zone or SLA change is inferred from this report."
    ],
    "polygons": [],
    "observed": [],
@@ -52189,8 +52182,6 @@
    },
    "first_seen": "2026-11-29T16:33:21.745873+00:00",
    "age_hours": 70.9,
-   "air": null,
-   "cached": true,
    "impact": {
     "model": "none",
     "bands": [],

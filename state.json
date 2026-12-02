@@ -1497,7 +1497,7 @@
      "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
     },
     "first_seen": "2026-12-02T10:37:02.197358+00:00",
-    "age_hours": 3.9
+    "age_hours": 4.0
    },
    {
     "id": "bnpb-news:b49f0f6f5bfc6407c5ac",
@@ -13800,7 +13800,7 @@
      "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
     },
     "first_seen": "2026-12-02T10:37:02.197358+00:00",
-    "age_hours": 7.3
+    "age_hours": 7.4
    },
    {
     "id": "bnpb-news:0c0076e3d3fc8dc2fbf9",
@@ -30781,7 +30781,7 @@
      "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
     },
     "first_seen": "2026-11-29T16:33:21.745873+00:00",
-    "age_hours": 69.7
+    "age_hours": 69.8
    },
    {
     "id": "bnpb-news:634037c97f9821d48bd8",
@@ -39215,43 +39215,43 @@
  "weather_warning_cache": [],
  "source_freshness": {
   "bmkg_quake": {
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00",
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00",
    "state": "ok"
   },
   "bmkg_cap": {
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00",
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00",
    "state": "ok"
   },
   "gdacs": {
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00",
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00",
    "state": "ok"
   },
   "petabencana_flood": {
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00",
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00",
    "state": "ok"
   },
   "magma_volcano": {
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00",
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00",
    "state": "ok"
   },
   "bnpb_news": {
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:36:56+00:00",
-   "state": "degraded"
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00",
+   "state": "ok"
   },
   "gdelt_news": {
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
    "last_success_at": null,
    "state": "failed"
   },
   "overrides": {
-   "last_checked_at": "2026-12-02T10:38:41+00:00",
-   "last_success_at": "2026-12-02T10:38:41+00:00",
+   "last_checked_at": "2026-12-02T10:40:09+00:00",
+   "last_success_at": "2026-12-02T10:40:09+00:00",
    "state": "ok"
   }
  }
