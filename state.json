@@ -39215,43 +39215,43 @@
  "weather_warning_cache": [],
  "source_freshness": {
   "bmkg_quake": {
-   "last_checked_at": "2026-12-02T10:36:56+00:00",
-   "last_success_at": "2026-12-02T10:36:56+00:00",
+   "last_checked_at": "2026-12-02T10:38:41+00:00",
+   "last_success_at": "2026-12-02T10:38:41+00:00",
    "state": "ok"
   },
   "bmkg_cap": {
-   "last_checked_at": "2026-12-02T10:36:56+00:00",
-   "last_success_at": "2026-12-02T10:36:56+00:00",
+   "last_checked_at": "2026-12-02T10:38:41+00:00",
+   "last_success_at": "2026-12-02T10:38:41+00:00",
    "state": "ok"
   },
   "gdacs": {
-   "last_checked_at": "2026-12-02T10:36:56+00:00",
-   "last_success_at": "2026-12-02T10:36:56+00:00",
+   "last_checked_at": "2026-12-02T10:38:41+00:00",
+   "last_success_at": "2026-12-02T10:38:41+00:00",
    "state": "ok"
   },
   "petabencana_flood": {
-   "last_checked_at": "2026-12-02T10:36:56+00:00",
-   "last_success_at": "2026-12-02T10:36:56+00:00",
+   "last_checked_at": "2026-12-02T10:38:41+00:00",
+   "last_success_at": "2026-12-02T10:38:41+00:00",
    "state": "ok"
   },
   "magma_volcano": {
-   "last_checked_at": "2026-12-02T10:36:56+00:00",
-   "last_success_at": "2026-12-02T10:36:56+00:00",
+   "last_checked_at": "2026-12-02T10:38:41+00:00",
+   "last_success_at": "2026-12-02T10:38:41+00:00",
    "state": "ok"
   },
   "bnpb_news": {
-   "last_checked_at": "2026-12-02T10:36:56+00:00",
+   "last_checked_at": "2026-12-02T10:38:41+00:00",
    "last_success_at": "2026-12-02T10:36:56+00:00",
-   "state": "ok"
+   "state": "degraded"
   },
   "gdelt_news": {
-   "last_checked_at": "2026-12-02T10:36:56+00:00",
+   "last_checked_at": "2026-12-02T10:38:41+00:00",
    "last_success_at": null,
    "state": "failed"
   },
   "overrides": {
-   "last_checked_at": "2026-12-02T10:36:56+00:00",
-   "last_success_at": "2026-12-02T10:36:56+00:00",
+   "last_checked_at": "2026-12-02T10:38:41+00:00",
+   "last_success_at": "2026-12-02T10:38:41+00:00",
    "state": "ok"
   }
  }
