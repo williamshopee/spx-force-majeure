@@ -2213,7 +2213,7 @@
       ['volcano_iii','Level III (Siaga)'],['volcano_ii','Level II (Waspada)'],
       ['flood','Banjir'],['cyclone','Siklon'],['wildfire','Kebakaran'],
       ['airport_closure','Airport Closure'],['weather','Cuaca'],
-      ['unrest','Unrest'],['other','Lainnya']
+      ['unrest','Kerusuhan / unrest'],['other','Lainnya']
     ];
     el.innerHTML = '<span class="ffl">Filter</span>';
     HAZF = {};
@@ -2517,7 +2517,7 @@
     el.innerHTML='<summary>Feed status &amp; attribution</summary>';
     var names={bmkg_quake:'BMKG earthquakes',bmkg_cap:'BMKG weather warnings',gdacs:'GDACS',
       petabencana_flood:'PetaBencana floods',magma_volcano:'PVMBG / MAGMA',bnpb_news:'BNPB news',
-      gdelt_news:'GDELT news',overrides:'Operations overrides'};
+      detik_unrest:'Detik · kerusuhan',gdelt_news:'GDELT news',overrides:'Operations overrides'};
     var states={ok:'Complete',degraded:'Partial',failed:'Unavailable',disabled:'Off'};
     (payload.source_health||[]).forEach(function(h){
       var row=document.createElement('div');row.className='source-row';

@@ -132,6 +132,17 @@ sources:
     fetch_budget_seconds: 45
     optional: true
 
+  detik_unrest:
+    enabled: true
+    # Direct public publisher discovery + publication metadata, independent of GDELT.
+    # Store titles/links only; map place names as unverified screening locations.
+    lookback_hours: 72
+    max_articles: 24
+    timeout_seconds: 5
+    fetch_budget_seconds: 35
+    optional: true
+    queries: [kerusuhan, kericuhan, Kendari bentrok]
+
   gdelt_news:
     enabled: true
     # Free, no key. Covers what official feeds never will: demos blocking a

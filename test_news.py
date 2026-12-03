@@ -5,7 +5,9 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from ingest import apply_impact_model, fetch_bnpb, fetch_gdelt, load_config, recent_cached_news
-from news import bulletin_url, fetch_bnpb_bulletins, publication_time
+from news import (bulletin_url, fetch_bnpb_bulletins, publication_time,
+                  PublisherHTML, publisher_time, unrest_article_url,
+                  unrest_location_estimate, fetch_unrest_reports)
 
 BASE = "https://www.bnpb.go.id/berita"
 ARTICLE = BASE + "/banjir-aceh"
@@ -190,6 +192,142 @@ class NewsTests(unittest.TestCase):
             health = next(h for h in payload["source_health"] if h["source"] == "bnpb_news")
             self.assertEqual(health["state"], "failed")
             self.assertEqual(health["retained_news"], 1)
+
+
+class UnrestTests(unittest.TestCase):
+    now = datetime(2026, 12, 3, 8, tzinfo=timezone.utc)
+    index = "https://www.detik.com/search/searchall?query=kerusuhan&sortby=time"
+    url = "https://news.detik.com/berita/d-12345/kerusuhan-di-kendari"
+    settings = {"queries": ["kerusuhan"], "lookback_hours": 72}
+
+    def fixture(self, title="Kerusuhan di Kota Kendari", date="2026/12/03 10:00:00"):
+        return {self.index: f'<a href="{self.url}">{title}</a>',
+                self.url: f'<meta name="publishdate" content="{date}">'
+                          f'<h1>{title}</h1><footer>Kerusuhan di Jakarta</footer>'}
+
+    def test_urls_are_restricted_and_duplicates_canonicalized(self):
+        self.assertEqual(unrest_article_url(self.url + "/amp?x=1#top"), self.url)
+        for url in ("javascript:alert(1)", "https://news.detik.com.evil.org/berita/d-12345/x",
+                    "https://news.detik.com:bad/berita/d-12345/x",
+                    "https://user:secret@news.detik.com/berita/d-12345/x",
+                    "https://news.detik.com/internasional/d-12345/x",
+                    "https://www.detik.com/sulsel/sepakbola/d-12345/x"):
+            with self.subTest(url=url):
+                self.assertIsNone(unrest_article_url(url))
+
+    def test_original_publication_metadata_not_modified_time(self):
+        html = '<meta name="publishdate" content="2026/12/03 10:00:00">'
+        article = PublisherHTML(html + '<meta property="article:modified_time" content="2030-01-01">')
+        self.assertEqual(publisher_time(article).isoformat(), "2026-12-03T10:00:00+07:00")
+        stamp = int(self.now.timestamp()*1000)
+        self.assertEqual(publisher_time(PublisherHTML(html +
+                         f'<meta name="dtk:publishdateunix" content="{stamp}">')), self.now)
+        self.assertIsNone(publisher_time(PublisherHTML(html.replace("12/03", "02/31"))))
+
+    def test_unrest_has_estimates_but_no_confirmed_impact_or_incident_time(self):
+        from ingest import new_event
+        result = fetch_unrest_reports(FakeHTTP(self.fixture()), self.settings, self.now)
+        self.assertEqual(len(result), 1)
+        row = result[0]
+        self.assertEqual(row["hazard"], "unrest")
+        self.assertEqual(row["status"], "unverified")
+        self.assertIsNone(row["started"])
+        self.assertIsNone(row["lat"])
+        self.assertEqual(row["published_at"], "2026-12-03T10:00:00+07:00")
+        self.assertTrue(any("Kendari" in p["name"] for p in row["news_estimate"]["points"]))
+        self.assertFalse(any("Jakarta" in p["name"] for p in row["news_estimate"]["points"]))
+        event = new_event(**row)
+        apply_impact_model(event, load_config(Path(__file__).parent / "config.yaml"),
+                           [("Nearby facility", -3.98, 122.51)])
+        self.assertEqual(event["impact"]["total"], 0)
+        self.assertEqual(event["impact"]["bands"], [])
+
+    def test_old_future_peaceful_and_fact_check_articles_excluded(self):
+        for title, date in (("Kerusuhan di Kota Kendari", "2026/11/01 10:00:00"),
+                            ("Kerusuhan di Kota Kendari", "2026/12/04 10:00:00"),
+                            ("Demo damai di Kota Kendari", "2026/12/03 10:00:00"),
+                            ("Cek fakta: benarkah 18 tewas kerusuhan Kendari?", "2026/12/03 10:00:00")):
+            with self.subTest(title=title, date=date):
+                self.assertEqual(fetch_unrest_reports(FakeHTTP(self.fixture(title, date)),
+                                                      self.settings, self.now), [])
+
+    def test_province_is_context_and_funeral_destination_is_not_mapped(self):
+        result = unrest_location_estimate("Korban kerusuhan Papua bakal dimakamkan di Pati")
+        self.assertFalse(any("Pati" in p["name"] for p in result["points"]))
+        self.assertTrue(all(not p["screenable"] for p in result["points"]))
+        result = unrest_location_estimate("2 Warga Sulawesi Selatan Tewas dalam Kerusuhan di Wamena Papua")
+        self.assertFalse(any("Sulawesi" in p["name"] for p in result["points"]))
+        self.assertTrue(result["points"])
+
+    def test_headline_city_district_and_origin_are_not_confused(self):
+        result = unrest_location_estimate("PP Muhammadiyah Serukan Jalan Damai Usai Kericuhan Maut di Kendari")
+        self.assertEqual([p["name"] for p in result["points"]], ["Kota Kendari"])
+        result = unrest_location_estimate("Demo Mahasiswa Papua di Makassar hingga Kendari Ricuh")
+        names = {p["name"] for p in result["points"]}
+        self.assertIn("Kota Kendari", names)
+        self.assertIn("Kota Makassar", names)
+        result = unrest_location_estimate("Kerusuhan di Sorong")
+        self.assertEqual(result["points"], [])
+        self.assertIn("sorong", result["unresolved_names"])
+
+    def test_missing_layout_dates_and_total_failure_are_failed_feeds(self):
+        for pages in ({self.index: "maintenance"}, self.fixture(date="missing"),
+                      {self.index: RuntimeError("offline")}):
+            with self.subTest(pages=pages):
+                with self.assertRaises(RuntimeError):
+                    fetch_unrest_reports(FakeHTTP(pages), self.settings, self.now)
+
+    def test_partial_failures_keep_dated_successes_and_report_degradation(self):
+        pages = self.fixture()
+        second = self.url.replace("12345", "12346")
+        pages[self.index] += f'<a href="{second}">Kerusuhan di Sorong</a>'
+        pages[second] = RuntimeError("HTTP 503")
+        result = fetch_unrest_reports(FakeHTTP(pages), self.settings, self.now)
+        self.assertEqual(len(result), 1)
+        self.assertEqual(len(result.warnings), 1)
+        self.assertIn("503", result.warnings[0])
+
+    def test_failed_source_retains_original_dated_news_in_pipeline(self):
+        import json
+        from ingest import main
+        with TemporaryDirectory() as folder:
+            base = Path(folder)
+            (base / "facilities.csv").write_text("station_name,latitude,longitude\nTest,-4,122\n")
+            row = fetch_unrest_reports(FakeHTTP(self.fixture()), self.settings, self.now)[0]
+            row["published_at"] = row["updated"] = datetime.now(timezone.utc).isoformat()
+            (base / "state.json").write_text(json.dumps({"news_cache": {"detik_unrest": [row]}}))
+            cfg = {"facilities": "facilities.csv", "output": "events.json", "sources": {
+                "bmkg_quake": {"enabled": True}, "detik_unrest": {"enabled": True}}}
+            with patch("ingest.load_config", return_value=cfg), patch("ingest.fetch_bmkg", return_value=[]), \
+                    patch("ingest.fetch_unrest", side_effect=RuntimeError("offline")):
+                self.assertEqual(main(["--config", str(base / "config.yaml")]), 0)
+            result = json.loads((base / "events.json").read_text())
+            self.assertTrue(result["events"][0]["cached"])
+            self.assertEqual(result["events"][0]["published_at"], row["published_at"])
+            self.assertEqual(result["events"][0]["impact"]["total"], 0)
+            self.assertEqual(next(h for h in result["source_health"] if h["source"] == "detik_unrest")["state"], "failed")
+
+    def test_first_partial_fetch_is_cached_for_a_later_outage(self):
+        import json
+        from ingest import main, new_event
+        from news import NewsResults
+        with TemporaryDirectory() as folder:
+            base = Path(folder)
+            (base / "facilities.csv").write_text("station_name,latitude,longitude\nTest,-4,122\n")
+            row = new_event(**fetch_unrest_reports(FakeHTTP(self.fixture()), self.settings, self.now)[0])
+            row["published_at"] = row["updated"] = datetime.now(timezone.utc).isoformat()
+            cfg = {"facilities": "facilities.csv", "output": "events.json", "sources": {
+                "bmkg_quake": {"enabled": True}, "detik_unrest": {"enabled": True}}}
+            with patch("ingest.load_config", return_value=cfg), patch("ingest.fetch_bmkg", return_value=[]), \
+                    patch("ingest.fetch_unrest", side_effect=[NewsResults([row], ["budget reached"]), RuntimeError("offline")]):
+                self.assertEqual(main(["--config", str(base / "config.yaml")]), 0)
+                first = json.loads((base / "events.json").read_text())
+                self.assertEqual(next(h for h in first["source_health"] if h["source"] == "detik_unrest")["state"], "degraded")
+                self.assertEqual(main(["--config", str(base / "config.yaml")]), 0)
+            result = json.loads((base / "events.json").read_text())
+            self.assertEqual(len(result["events"]), 1)
+            self.assertTrue(result["events"][0]["cached"])
+            self.assertEqual(result["events"][0]["published_at"], row["published_at"])
 
 
 if __name__ == "__main__":

@@ -43,7 +43,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Iterable
 
-from news import NewsResults, fetch_bnpb_bulletins
+from news import NewsResults, fetch_bnpb_bulletins, fetch_unrest_reports, UNREST
 from news_estimates import estimate_news_locations
 from admin_boundaries import attach_boundaries
 from weather_cap import CAPResults, active_warning, fetch_cap
@@ -1043,6 +1043,15 @@ def fetch_bmkg_cap(http: Http, cfg: dict) -> list[dict]:
                       result.warnings, result.superseded)
 
 
+def fetch_unrest(http: Http, cfg: dict) -> list[dict]:
+    settings = cfg["sources"]["detik_unrest"]
+    news_http = copy.copy(http)
+    news_http.timeout = float(settings.get("timeout_seconds", 5))
+    news_http.retries = 1
+    result = fetch_unrest_reports(news_http, settings)
+    return NewsResults([new_event(**record) for record in result], result.warnings)
+
+
 def fetch_gdelt(http: Http, cfg: dict) -> list[dict]:
     """
     News leads. Everything here is status='unverified' and excluded from SLA
@@ -1080,7 +1089,7 @@ def fetch_gdelt(http: Http, cfg: dict) -> list[dict]:
                 continue
             out.append(new_event(
                 id="news:" + re.sub(r"[^a-z0-9]+", "", url.lower())[-40:],
-                hazard="other",
+                hazard="unrest" if UNREST.search(a.get("title") or "") else "other",
                 name=(a.get("title") or "").strip()[:180],
                 lat=None, lng=None,
                 status="unverified",
@@ -1489,6 +1498,7 @@ def main(argv=None) -> int:
         ("petabencana_flood", fetch_petabencana),
         ("magma_volcano", fetch_magma),
         ("bnpb_news", fetch_bnpb),
+        ("detik_unrest", fetch_unrest),
         ("gdelt_news", fetch_gdelt),
     ]
 
@@ -1512,15 +1522,14 @@ def main(argv=None) -> int:
                                if e["id"] not in ids and e.get("cap_identifier") not in removed
                                and active_warning(e))
                 state["weather_warning_cache"] = [e for e in got if active_warning(e)]
-            if key in ("bnpb_news", "gdelt_news"):
+            if key in ("bnpb_news", "gdelt_news", "detik_unrest"):
                 # Retain dated reports in state.json independently of the
                 # current snapshot, so a transient outage does not erase them.
-                if not getattr(got, "warnings", []):
-                    news_cache[key] = list(got)
-                else:
+                if getattr(got, "warnings", []):
                     recovered = recent_cached_news(news_cache.get(key, []), sc)
                     ids = {e["id"] for e in got}
                     got.extend(e for e in recovered if e["id"] not in ids)
+                news_cache[key] = list(got)
             events.extend(got)
             warnings = getattr(got, "warnings", [])
             health.append({"source": key, "state": "degraded" if warnings else "ok",
@@ -1529,7 +1538,7 @@ def main(argv=None) -> int:
         except Exception as e:                      # noqa: BLE001 — isolation is the point
             LOG.exception("source %s failed", key)
             recovered = recent_cached_news(news_cache.get(key, []), sc) \
-                if key in ("bnpb_news", "gdelt_news") else []
+                if key in ("bnpb_news", "gdelt_news", "detik_unrest") else []
             if key == "bmkg_cap":
                 recovered = [new_event(**dict(e, cached=True))
                              for e in state.get("weather_warning_cache", []) if active_warning(e)]

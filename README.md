@@ -41,6 +41,28 @@ BNPB news discovery now checks up to 20 relevant recent index links per run
 within a 45-second budget, retaining the existing 72-hour window, publication
 timestamps, partial-failure labels, source links, and unverified news status.
 
+## Automatic kerusuhan / unrest news
+
+`detik_unrest` discovers public detikcom article links through small search
+pages for kerusuhan, kericuhan and the Kendari watch. It reads each article's
+headline and original publication metadata, keeps a 72-hour window, and stores
+only the title, source link and location-screening evidence, not article copy.
+The feed works independently of GDELT. It uses the existing 30-minute GitHub
+refresh (which can be delayed) and the active app's shared 10-minute bucket.
+Discovery is capped at three queries and 24 article reads in a 35-second budget,
+with five-second socket timeouts and one attempt per request.
+
+Open **Updates → Filters & sort → Kerusuhan / unrest**, select a report, then
+review its source and estimated locations. Headline-only place matching avoids
+article-body background locations; funeral destinations and victims' origin
+clauses are excluded. Province-only mentions are context markers with no local
+exposure zone. Reports without usable locations remain in the list. This is
+publisher-reported, unverified news: no road closure, facility outage, confirmed
+impact count or SLA extension is inferred. Overseas/sports sections and standalone
+fact-check rumor headlines are excluded. Layout/date failures produce a failed
+or degraded feed; outages retain dated reports with cached labels and original
+publication times. No API key, paid provider or model call is needed.
+
 ## SOC planning workspaces
 
 The **SOC map only** has a Workspace selector for **Operations map**, **Campaign preparation**, and **Long-term capacity planning**. General builds retain a null planning payload. Source values are read after SOC login and embedded in memory; public builds, GitHub workflows and event/state files never receive private planning data. Explicit SOC response submissions store their selected facility's campaign context in the private response workbook and its on-demand CSV.

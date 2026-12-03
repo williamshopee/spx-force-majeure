@@ -47,7 +47,7 @@ class PlaceMatcher:
             # Avoid mapping the location of a briefing/office/aircraft departure.
             if re.search(r"\b(rapat|seminar|konferensi|melepas armada|bandara halim|kantor pusat)\b", text):
                 continue
-            hazard = bool(re.search(r"\b(banjir|longsor|karhutla|kebakaran|kekeringan|erupsi|gempa|tsunami|angin kencang|cuaca ekstrem|jalan putus|akses terputus)\b", text))
+            hazard = bool(re.search(r"\b(banjir|longsor|karhutla|kebakaran|kekeringan|erupsi|gempa|tsunami|angin kencang|cuaca ekstrem|jalan putus|akses terputus|kerusuhan|kericuhan|bentrokan|bentrok|rusuh|ricuh|pemalangan|blokade|huru hara|unrest|riots?)\b", text))
             if hazard:
                 active_context = 4
             else:
@@ -56,7 +56,9 @@ class PlaceMatcher:
                 continue
             matches = [(m, self.aliases[m.group()]) for m in self.pattern.finditer(text)]
             explicit_provinces = {p[3] for _, ps in matches for p in ps if p[2] == "ADM1"}
-            if len(explicit_provinces) == 1:
+            # Headlines can mention several regions (or a person's origin).
+            # A bare province name must not hide a city elsewhere in the title.
+            if len(explicit_provinces) == 1 and (paragraphs or re.search(r"\bprovinsi\b", text)):
                 new_province = next(iter(explicit_provinces))
                 if province != new_province:
                     regency = None
@@ -91,7 +93,7 @@ class PlaceMatcher:
                                    and match_boundary({"name": p[1], "level": p[2], "lat": p[5], "lng": p[6]})]
                         reconciled = len(choices) == 1
                 # Bare common district names are too easy to confuse with ordinary words.
-                if not wanted and paragraphs:
+                if not wanted:
                     choices = [p for p in choices if p[2] != "ADM3"]
                 unique = {p[0]: p for p in choices}
                 if len(unique) != 1:
