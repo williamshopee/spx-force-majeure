@@ -1,0 +1,58 @@
+name: Refresh 14-day rainfall
+
+on:
+  schedule:
+    # Check hourly; download only a newer complete 00/12 UTC long-range run.
+    - cron: '35 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - generate_rainfall.py
+      - rainfall14.py
+      - test_rainfall14.py
+      - requirements-rainfall.txt
+      - .github/workflows/rainfall.yml
+
+# Serialize generated-data commits with the existing news refresh workflow.
+concurrency:
+  group: force-majeure-refresh-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  rainfall:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install rainfall decoder
+        run: pip install -r requirements-rainfall.txt
+      - name: Check rainfall processing
+        run: |
+          python -m unittest test_rainfall14 -v
+          node test_rainfall14.cjs
+      - name: Refresh official ECMWF rainfall
+        id: rainfall
+        continue-on-error: true
+        run: python generate_rainfall.py
+      - name: Publish rainfall snapshot and check status
+        run: |
+          git config user.name "github-actions"
+          git config user.email "actions@github.com"
+          git add rainfall_14d.json.gz rainfall_status.json
+          git diff --cached --quiet || git commit -m "auto rainfall refresh $(date -u +%Y-%m-%dT%H:%M)"
+          git pull --rebase --autostash
+          git push
+      - name: Report an incomplete source refresh
+        if: steps.rainfall.outcome == 'failure'
+        run: |
+          echo "ECMWF refresh failed. The previous snapshot and original issue time remain available; failure status was published."
+          exit 1
