@@ -176,7 +176,8 @@ def main(argv=None):
         return 0
     errors = []
     for run in (target, target-timedelta(hours=12)):
-        if old and utc(old["issued_at"]) >= run:
+        if old and (utc(old["issued_at"]) > run or
+                    (utc(old["issued_at"]) == run and not args.force)):
             break
         try:
             data = build(run, now)

@@ -128,6 +128,17 @@ class RainfallTests(unittest.TestCase):
                 self.assertEqual(gen.main(['--folder',tmp]), 0)
                 build.assert_not_called()
 
+    def test_forced_refresh_rebuilds_current_run_without_downgrading(self):
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            (folder/'rainfall_14d.json.gz').write_bytes(gzip.compress(json.dumps(fixture()).encode()))
+            with patch.object(gen, 'datetime', Clock), patch.object(gen, 'build', return_value=fixture()) as build:
+                self.assertEqual(gen.main(['--folder',tmp,'--force']), 0)
+                build.assert_called_once_with(RUN, NOW)
+            with patch.object(gen, 'datetime', Clock), patch.object(gen, 'build', side_effect=RuntimeError('offline')) as build:
+                self.assertEqual(gen.main(['--folder',tmp,'--force']), 1)
+                build.assert_called_once_with(RUN, NOW)
+
 
 if __name__ == '__main__':
     unittest.main()
