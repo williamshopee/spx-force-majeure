@@ -678,6 +678,8 @@
   .forecast-stamp{font-size:10px;color:#9cb4c6;margin:12px 0;line-height:1.6}.forecast-match,.forecast-warning{font-size:11px;line-height:1.6;padding:10px;border-left:2px solid #73b8d3;background:#16313e;color:#c9e6f1}.forecast-warning{border-color:#d5aa68;color:#f1d2a4}
   .forecast-table{width:100%;border-collapse:collapse;font-size:11px;margin:12px 0}.forecast-table th,.forecast-table td{padding:9px 5px;border-bottom:1px solid #2a465b;text-align:left}.forecast-table th{font-weight:500;color:#acc6d8}.forecast-table td:first-child{white-space:nowrap;font-variant-numeric:tabular-nums}.forecast-detail a,#panelForecast details a{color:#8bcbe5;font-size:11px}
   .forecast-popup-button{width:100%;margin-top:12px;background:#16394b;border:1px solid #416e88;border-radius:5px;color:#bde6fa;padding:9px;font:inherit;font-size:11px;cursor:pointer}
+  .rainfall-value{font-size:25px;font-weight:600;color:#a7dcec;font-variant-numeric:tabular-nums;margin:12px 0}
+  .rainfall-day-button{background:none;border:0;color:#a7dcec;padding:3px 0;font:inherit;cursor:pointer;text-align:left}.rainfall-day-button:hover{text-decoration:underline}.rainfall-selected{background:#173746}
   .planning-menu{margin:14px 0 9px}
   .planning-menu label{display:block;color:var(--muted);font-size:10px;margin-bottom:5px;text-transform:uppercase;letter-spacing:.07em}
   .planning-menu select{width:100%;font:inherit;font-size:12px;padding:9px 10px;border:1px solid #34526a;background:#112a3b;color:#dfebf5;border-radius:6px;min-height:38px}
@@ -891,7 +893,7 @@
           <label class="layer-toggle"><span><b>BMKG weather warnings</b><small>All valid warning areas · blue</small></span><input type="checkbox" id="bmkgWarningsOn"></label>
           <p class="muted-note">Selecting an update always shows its area. Use these switches to display all areas together.</p>
           <p id="weatherStatus" class="muted-note"></p>
-          <button id="forecastOpen" type="button" class="secondary-button" hidden>BMKG rain forecasts</button>
+          <button id="forecastOpen" type="button" class="secondary-button" hidden>Rainfall forecasts · 14 days + BMKG</button>
         </div>
         <div class="settings-group"><h3>Data &amp; sources</h3><details class="src" id="fmSources"></details></div>
         <section class="settings-group" id="stuckSourceStatus" hidden aria-label="L&D Stuck tracker connection"></section>
@@ -926,7 +928,9 @@
 <script>__STUCK_UI__</script>
 <script>__FACILITY_INSIGHTS__</script>
 <script>__CAPACITY_PLANNING__</script>
+<script>__RAINFALL_UI__</script>
 <script>__WEATHER_FORECAST__</script>
+<script id="rainfall-outlook" type="application/json">null</script>
 <script id="weather-forecast" type="application/json">null</script>
 <!-- SOC account only; filled in server memory after login. -->
 <script id="capacity-planning" type="application/json">null</script>
@@ -1076,6 +1080,7 @@
   var STUCK = JSON.parse(document.getElementById('stuck-tracker').textContent);
   var GENERAL_VIEW = !NET;
   var FORECAST=JSON.parse(document.getElementById('weather-forecast').textContent),forecastController=null;
+  var RAINFALL=JSON.parse(document.getElementById('rainfall-outlook').textContent);
   var FORECAST_ENABLED=GENERAL_VIEW&&FORECAST!==null;
   var THRESHOLD_INDICES = SPXStuck.thresholdIndices(STUCK,RAW);
   SPXStuck.renderStatus(STUCK,document.getElementById('stuckSourceStatus'));
@@ -1595,6 +1600,8 @@
     if(FORECAST_ENABLED&&forecastController){
       var forecastButton=document.createElement('button');forecastButton.type='button';forecastButton.className='forecast-popup-button';forecastButton.textContent='BMKG rain forecast near this facility';
       forecastButton.addEventListener('click',function(){map.closePopup();forecastController.facility(i);});el.appendChild(forecastButton);
+      var rainfallButton=document.createElement('button');rainfallButton.type='button';rainfallButton.className='forecast-popup-button';rainfallButton.textContent='14-day rainfall outlook near this facility';
+      rainfallButton.addEventListener('click',function(){map.closePopup();forecastController.rainfallFacility(i);});el.appendChild(rainfallButton);
     }
     var prof = profSection(i);
     if (prof) el.appendChild(prof);
@@ -2768,7 +2775,7 @@
     document.getElementById('app').classList.add('general-forecast');document.getElementById('forecastOpen').hidden=false;
     var priorView=null;try{priorView=JSON.parse(sessionStorage.getItem('spx-general-map-view'));}catch(e){}
     map.on('moveend',function(){try{var c=map.getCenter();sessionStorage.setItem('spx-general-map-view',JSON.stringify({center:[c.lat,c.lng],zoom:map.getZoom()}));}catch(e){}});
-    forecastController=SPXForecast.create({host:document.getElementById('panelForecast'),map:map,L:L,stations:RAW,snapshot:FORECAST,
+    forecastController=SPXForecast.create({host:document.getElementById('panelForecast'),map:map,L:L,stations:RAW,snapshot:FORECAST,rainfall:RAINFALL,
       onActivate:function(){switchSidebar('Forecast',false);},
       onRequest:function(event){
         if(event.type==='forecast_facility'){var s=RAW[event.station_index];if(s)map.setView([s[1],s[2]],10,{animate:false});}

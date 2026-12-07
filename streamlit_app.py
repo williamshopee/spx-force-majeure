@@ -26,6 +26,7 @@ from stuck_tracker import SnapshotStore, embed_snapshot, refresh_due
 from capacity_planning import PlanningStore, embed_planning
 from planning_responses import ResponseStore, ResponseError, campaign_row, make_response, URL as RESPONSES_URL
 from weather_forecast import ForecastStore, ForecastError, request_codes, embed_forecasts, distance, forecast_due
+from rainfall14 import embed_rainfall
 from streamlit.components.v1 import declare_component
 
 st.set_page_config(
@@ -471,11 +472,12 @@ with account.popover("Account"):
         st.rerun()
 
 map_revision = tuple((name, (HERE / name).stat().st_mtime_ns)
-                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv", "weather_forecast.py", "weather_forecast.js", "forecast_locations.json.gz")
+                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv", "weather_forecast.py", "weather_forecast.js", "forecast_locations.json.gz", "rainfall14.py", "rainfall14.js", "rainfall_14d.json.gz", "rainfall_status.json")
                      if (HERE / name).exists())
 html = embed_snapshot(cached_map(ts, VIEW, map_revision), tracker, VIEW)
 html = embed_planning(html, planning, VIEW)
 html = embed_forecasts(html, forecast, VIEW)
+html = embed_rainfall(html, VIEW)
 if html:
     if VIEW == "soc":
         soc_map = declare_component("soc_map", path=str(HERE / "soc_map_component"))
@@ -507,7 +509,7 @@ def watch_snapshot():
     if VIEW == "soc" and st.session_state.get("pending_plan"):
         return
     revision = tuple((name, (HERE / name).stat().st_mtime_ns)
-                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv", "weather_forecast.py", "weather_forecast.js", "forecast_locations.json.gz")
+                     for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv", "weather_forecast.py", "weather_forecast.js", "forecast_locations.json.gz", "rainfall14.py", "rainfall14.js", "rainfall_14d.json.gz", "rainfall_status.json")
                      if (HERE / name).exists())
     if (time_bucket(), revision) != st.session_state.get("map_refresh_checkpoint"):
         st.rerun()

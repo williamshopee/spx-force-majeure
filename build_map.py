@@ -207,6 +207,7 @@ def main(argv=None) -> int:
     html = html.replace("__FACILITY_INSIGHTS__", (HERE / "facility_insights.js").read_text(encoding="utf-8").replace("</", "<\\/"))
     html = html.replace("__CAPACITY_PLANNING__", (HERE / "capacity_planning.js").read_text(encoding="utf-8").replace("</", "<\\/"))
     html = html.replace("__WEATHER_FORECAST__", (HERE / "weather_forecast.js").read_text(encoding="utf-8").replace("</", "<\\/"))
+    html = html.replace("__RAINFALL_UI__", (HERE / "rainfall14.js").read_text(encoding="utf-8").replace("</", "<\\/"))
     stations = load_stations(a.stations)
     if not stations:
         print(f"no usable rows in {a.stations}", file=sys.stderr)

@@ -1,0 +1,4 @@
+# Only the scheduled public-data generator needs GRIB decoding.
+# The Streamlit app reads the compressed JSON snapshot using its standard library.
+eccodes>=2.43,<3
+numpy>=2,<3

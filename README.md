@@ -1,5 +1,57 @@
 # SPX force-majeure watch
 
+## General map: free 14-day rainfall and BMKG
+
+The **Forecast** tab has a **Forecast source** selector: **14-day rainfall · ECMWF**
+and the existing **3-day village weather · BMKG**. Both are General-only.
+Facility popups have separate shortcuts. The ECMWF view supports facility search,
+a date selector, a daily table, and sampled model points near facilities in the
+current map area (at most 350 unique cells). It is separate from confirmed
+hazards, SLA/exposure totals, impact CSVs and BMKG warning polygons.
+
+The free [ECMWF open-data subset](https://www.ecmwf.int/en/forecasts/datasets/open-data)
+allows commercial use with attribution under CC BY 4.0. The app uses direct
+official downloads, no paid weather API, account or key. **ECMWF IFS control**
+0.25-degree total precipitation (`tp`, metres) is decoded only in the scheduled
+public-data job. Source indexes select one byte range per required cumulative
+field, with run/date/lead-time/unit/grid/accumulation validation before publication.
+The longitude origin is read from GRIB metadata, not assumed. Rainfall amounts
+are differences between consecutive 24-hour accumulations, converted to mm and
+rounded to 0.1 mm. Only rounding-scale decreases within the combined GRIB packing
+error are clipped to zero. Larger decreases reject the whole snapshot. Missing
+data stays missing. Total precipitation includes water-equivalent frozen
+precipitation where present; it is not an observation at a building.
+
+Daily windows are **00:00–00:00 UTC**, which is **07:00–07:00 WIB**,
+**08:00–08:00 WITA**, or **09:00–09:00 WIT**. Dates name the window start.
+The current window can be in progress. The table explicitly marks the longer
+lead-time outlook. The dataset contains fourteen complete 24-hour windows from
+one run; the browser removes expired windows and shows the remaining count.
+Week two is planning guidance, not a precise local rain or flood prediction.
+Colors indicate numeric rainfall amounts, not HSE action thresholds.
+
+`.github/workflows/rainfall.yml` checks hourly at minute 35 for a newer complete
+00/12 UTC long-range run, with a nine-hour publication allowance. Normally it
+downloads twice a day. It publishes `rainfall_14d.json.gz` and `rainfall_status.json`.
+No-change checks avoid downloading already-published fields. The job shares the
+news workflow's concurrency group, so automated commits do not race. A failed
+refresh keeps the prior dataset and original issue time, publishes a failure
+status, and fails its workflow visibly. The app labels cached/overdue forecasts
+(model age over 30 hours), and never fills expired dates with invented values.
+The sixty-second app watcher detects changed snapshots after GitHub/Streamlit
+sync. A sleeping app reads the published snapshot when reopened. Data is free;
+processing uses the existing GitHub/hosting resources and their quotas.
+
+Only the generator needs `requirements-rainfall.txt` (NumPy and ECMWF ecCodes).
+Streamlit reads the small compressed JSON using its standard library. No private
+tracker, response or planning data is read by this workflow. Grid cells can
+extend over coasts; overlay points are sampled near the existing Indonesian
+facility master. The app does not send facility names or coordinates to ECMWF.
+
+Validation: `python -m unittest test_rainfall14 -v`, `node test_news_ui.cjs`,
+and a real fourteen-window source decode. Source field URLs and SHA-256 digests
+are recorded in the snapshot for reproducibility.
+
 ## General map: BMKG rain forecasts
 
 General has a **Forecast** tab and a **BMKG rain forecast near this facility**

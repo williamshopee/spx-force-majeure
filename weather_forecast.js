@@ -13,9 +13,9 @@
   function at(row,valid,now){return future(row,now).find(function(p){return p.valid_at===valid;})||null;}
   function sourceLink(code,label){if(!/^\d{2}\.\d{2}\.\d{2}\.\d{4}$/.test(code||''))return null;var a=el('a',null,label);a.href='https://api.bmkg.go.id/publik/prakiraan-cuaca?adm4='+code;a.target='_blank';a.rel='noopener noreferrer';return a;}
   function readState(){try{return JSON.parse(sessionStorage.getItem('spx-general-forecast-ui'))||{};}catch(e){return {};}}
-  function create(options){
+  function createBMKG(options){
     var host=options.host,map=options.map,L=options.L,payload=options.snapshot||{rows:[]},rows=payload.rows||[],state=readState(),markers=L.layerGroup().addTo(map),selected=null;
-    var enabled=state.enabled!==false,rainOnly=state.rainOnly===true,valid=state.valid||'',selectedCode=payload.selection&&payload.selection.code||state.code||'';
+    var enabled=state.enabled!==false,rainOnly=state.rainOnly===true,valid=state.valid||'',selectedCode=payload.selection&&payload.selection.code||state.code||'',active=true;
     function save(){try{sessionStorage.setItem('spx-general-forecast-ui',JSON.stringify({enabled:enabled,rainOnly:rainOnly,valid:valid,code:selectedCode}));}catch(e){}}
     host.replaceChildren();var heading=el('div','section-heading');heading.appendChild(el('h2',null,'Prakiraan hujan'));heading.appendChild(el('p',null,'BMKG village forecasts · next 3 days'));host.appendChild(heading);
     host.appendChild(el('p','muted-note','Search for a facility below, or zoom in and load forecast points in the map area.'));
@@ -68,7 +68,7 @@
       picker.hidden=rows.length<2;pickerTitle.textContent='Choose forecast village ('+rows.length+')';
       rows.forEach(function(row){var p=at(row,valid),cat=category(p&&p.condition),usable=p&&Number.isFinite(row.lat)&&Number.isFinite(row.lon);
         var button=el('button','forecast-location',row.village||row.code);button.type='button';button.appendChild(el('small',null,p?p.condition:row.message||'No forecast at this time'));button.addEventListener('click',function(){drawDetail(row);picker.open=false;if(usable)map.setView([row.lat,row.lon],Math.max(map.getZoom(),10));});locations.appendChild(button);
-        if(!enabled||!usable||(rainOnly&&cat==='other'))return;
+        if(!active||!enabled||!usable||(rainOnly&&cat==='other'))return;
         shown++;var tooltip=el('span',null,(row.village||row.code)+' · '+p.condition+' · '+time(valid)+' WIB');
         L.circleMarker([row.lat,row.lon],{radius:9,color:COLORS[cat],weight:2,fillColor:COLORS[cat],fillOpacity:.65,dashArray:row.status==='ok'?null:'3 3',bubblingMouseEvents:false}).bindTooltip(tooltip).on('click',function(){options.onActivate();drawDetail(row);}).addTo(markers);
       });
@@ -78,7 +78,19 @@
     }
     show.addEventListener('change',function(){enabled=show.checked;render();});rain.addEventListener('change',function(){rainOnly=rain.checked;render();});times.addEventListener('change',function(){valid=times.value;render();});
     render();var expiry=setInterval(function(){render();if(selected)drawDetail(selected);},60000);
-    return {facility:facility,render:render,destroy:function(){clearInterval(expiry);markers.clearLayers();}};
+    return {facility:facility,render:render,setActive:function(value){active=value;render();},destroy:function(){clearInterval(expiry);markers.clearLayers();}};
+  }
+  function create(options){
+    var host=options.host;host.replaceChildren();
+    var label=el('label','forecast-time-label','Forecast source'),choice=el('select');choice.setAttribute('aria-label','Forecast source');
+    [['rainfall','14-day rainfall · ECMWF'],['bmkg','3-day village weather · BMKG']].forEach(function(item){var option=el('option',null,item[1]);option.value=item[0];choice.appendChild(option);});label.appendChild(choice);host.appendChild(label);
+    var modelHost=el('div'),bmkgHost=el('div');host.appendChild(modelHost);host.appendChild(bmkgHost);
+    var bmkg=createBMKG(Object.assign({},options,{host:bmkgHost}));
+    var rainfall=SPX14Rainfall.create(Object.assign({},options,{host:modelHost,snapshot:options.rainfall}));
+    function switchSource(value){choice.value=value;modelHost.hidden=value!=='rainfall';bmkgHost.hidden=value!=='bmkg';bmkg.setActive(value==='bmkg');rainfall.setActive(value==='rainfall');try{sessionStorage.setItem('spx-forecast-source',value);}catch(e){}}
+    var initial='rainfall';try{initial=sessionStorage.getItem('spx-forecast-source')||initial;}catch(e){}switchSource(initial==='bmkg'?'bmkg':'rainfall');
+    choice.addEventListener('change',function(){switchSource(choice.value);});
+    return {facility:function(i){switchSource('bmkg');bmkg.facility(i);},rainfallFacility:function(i){switchSource('rainfall');rainfall.facility(i);},render:function(){bmkg.render();},destroy:function(){bmkg.destroy();rainfall.destroy();}};
   }
   root.SPXForecast={create:create,category:category,future:future,at:at,time:time,sourceLink:sourceLink};
 })(typeof window!=='undefined'?window:globalThis);
