@@ -5,6 +5,11 @@ on:
     # Check hourly; download only a newer complete 00/12 UTC long-range run.
     - cron: '35 * * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild the current complete forecast from ECMWF
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -42,7 +47,7 @@ jobs:
       - name: Refresh official ECMWF rainfall
         id: rainfall
         continue-on-error: true
-        run: python generate_rainfall.py
+        run: python generate_rainfall.py ${{ github.event_name == 'workflow_dispatch' && inputs.force && '--force' || '' }}
       - name: Publish rainfall snapshot and check status
         run: |
           git config user.name "github-actions"
