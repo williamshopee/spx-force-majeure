@@ -445,56 +445,59 @@ if VIEW == "general":
 
 identity, account = st.columns([4, 1])
 identity.caption(f"{VIEW_NAME} · Indonesia")
-with account.popover("Account"):
-    st.markdown(f"**{VIEW_NAME}**")
-    st.caption(f"Signed in as {TEAM}")
-    st.button('Force majeure history', on_click=open_history, use_container_width=True)
-    if events:
-        st.caption("Snapshot: " + source_time(events.get("generated_at")))
-    if tracker:
-        if tracker.get("fetched_at"):
-            st.caption("L&D tracker read: " + source_time(tracker["fetched_at"]))
-        if tracker["status"] != "ok":
-            st.warning(tracker["message"])
-    if planning:
-        for kind, snapshot in planning.items():
-            label = "Campaign preparation" if kind == "campaign" else "Long-term capacity"
-            if snapshot.get("fetched_at"):
-                st.caption(label + " read: " + source_time(snapshot["fetched_at"]))
-            if snapshot["status"] != "ok":
-                st.warning(label + ": " + snapshot["message"])
-        st.markdown("**Campaign responses**")
-        st.link_button("Open responses workbook", RESPONSES_URL, use_container_width=True)
-        if st.button("Prepare responses CSV", use_container_width=True):
-            try:
-                st.session_state["planning_response_csv"] = response_store().export(response_credentials())
-            except ResponseError as error:
-                st.session_state.pop("planning_response_csv", None)
-                st.error(str(error))
-        if st.session_state.get("planning_response_csv") is not None:
-            st.download_button("Download responses CSV", st.session_state["planning_response_csv"],
-                               file_name="spx-campaign-responses.csv", mime="text/csv", use_container_width=True)
-            st.caption("Prepared on request. Prepare again to include newer submissions.")
-    if st.button("Refresh data", use_container_width=True):
-        st.session_state["tracker_force_refresh"] = True
-        if VIEW == "soc":
-            st.session_state["planning_force_refresh"] = True
-        st.cache_data.clear()
-        st.rerun()
-    csv_data = load_csv()
-    if csv_data:
-        st.download_button("Download impact CSV", data=csv_data,
-                           file_name="spx-impacted-facilities.csv", mime="text/csv",
-                           use_container_width=True)
-    if not report["ok"]:
-        st.warning("The latest refresh could not finish. Check source freshness in Layers.")
-        with st.expander("Refresh diagnostics"):
-            st.code(report["stderr"] or report["stdout"] or "No output", language="text")
-    st.caption("Use Updates to review events, Facilities to search, Navigate for directions, and Layers for overlays and source freshness.")
-    if st.button("Sign out", use_container_width=True):
-        for key in ("team", "map_view", "pending_plan", "last_plan_event", "planning_response_csv", "last_ingest_report", "forecast_snapshot", "last_forecast_event", "forecast_check_due", 'history_open'):
-            st.session_state.pop(key, None)
-        st.rerun()
+if st.session_state.get('history_open'):
+    account.button('Account', disabled=True, use_container_width=True)
+else:
+    with account.popover("Account"):
+        st.markdown(f"**{VIEW_NAME}**")
+        st.caption(f"Signed in as {TEAM}")
+        st.button('Force majeure history', on_click=open_history, use_container_width=True)
+        if events:
+            st.caption("Snapshot: " + source_time(events.get("generated_at")))
+        if tracker:
+            if tracker.get("fetched_at"):
+                st.caption("L&D tracker read: " + source_time(tracker["fetched_at"]))
+            if tracker["status"] != "ok":
+                st.warning(tracker["message"])
+        if planning:
+            for kind, snapshot in planning.items():
+                label = "Campaign preparation" if kind == "campaign" else "Long-term capacity"
+                if snapshot.get("fetched_at"):
+                    st.caption(label + " read: " + source_time(snapshot["fetched_at"]))
+                if snapshot["status"] != "ok":
+                    st.warning(label + ": " + snapshot["message"])
+            st.markdown("**Campaign responses**")
+            st.link_button("Open responses workbook", RESPONSES_URL, use_container_width=True)
+            if st.button("Prepare responses CSV", use_container_width=True):
+                try:
+                    st.session_state["planning_response_csv"] = response_store().export(response_credentials())
+                except ResponseError as error:
+                    st.session_state.pop("planning_response_csv", None)
+                    st.error(str(error))
+            if st.session_state.get("planning_response_csv") is not None:
+                st.download_button("Download responses CSV", st.session_state["planning_response_csv"],
+                                   file_name="spx-campaign-responses.csv", mime="text/csv", use_container_width=True)
+                st.caption("Prepared on request. Prepare again to include newer submissions.")
+        if st.button("Refresh data", use_container_width=True):
+            st.session_state["tracker_force_refresh"] = True
+            if VIEW == "soc":
+                st.session_state["planning_force_refresh"] = True
+            st.cache_data.clear()
+            st.rerun()
+        csv_data = load_csv()
+        if csv_data:
+            st.download_button("Download impact CSV", data=csv_data,
+                               file_name="spx-impacted-facilities.csv", mime="text/csv",
+                               use_container_width=True)
+        if not report["ok"]:
+            st.warning("The latest refresh could not finish. Check source freshness in Layers.")
+            with st.expander("Refresh diagnostics"):
+                st.code(report["stderr"] or report["stdout"] or "No output", language="text")
+        st.caption("Use Updates to review events, Facilities to search, Navigate for directions, and Layers for overlays and source freshness.")
+        if st.button("Sign out", use_container_width=True):
+            for key in ("team", "map_view", "pending_plan", "last_plan_event", "planning_response_csv", "last_ingest_report", "forecast_snapshot", "last_forecast_event", "forecast_check_due", 'history_open'):
+                st.session_state.pop(key, None)
+            st.rerun()
 
 map_revision = tuple((name, (HERE / name).stat().st_mtime_ns)
                      for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv", "weather_forecast.py", "weather_forecast.js", "forecast_locations.json.gz", "rainfall14.py", "rainfall14.js", "rainfall_14d.json.gz", "rainfall_status.json")
