@@ -27,6 +27,8 @@ from capacity_planning import PlanningStore, embed_planning
 from planning_responses import ResponseStore, ResponseError, campaign_row, make_response, URL as RESPONSES_URL
 from weather_forecast import ForecastStore, ForecastError, request_codes, embed_forecasts, distance, forecast_due
 from rainfall14 import embed_rainfall
+from fm_history import DB_NAME
+from history_ui import render_history
 from streamlit.components.v1 import declare_component
 
 st.set_page_config(
@@ -345,6 +347,28 @@ def time_bucket():
     return int(time.time()) // 600
 
 
+def open_history():
+    st.session_state['history_open'] = True
+
+
+def close_history():
+    st.session_state.pop('history_open', None)
+
+
+@st.dialog('Force majeure history', width='large', on_dismiss=close_history)
+def history_dialog():
+    st.markdown('''<span id="fm-history-dialog" hidden></span><style>
+      div:has(>[role="dialog"] #fm-history-dialog){width:min(960px,calc(100vw - 48px))!important;max-width:calc(100vw - 48px)!important}
+      [role="dialog"]:has(#fm-history-dialog){position:relative!important;width:100%!important;box-sizing:border-box!important;max-height:calc(100dvh - 64px)!important;overflow-y:auto!important}
+      [role="dialog"] [data-testid="stVerticalBlock"]{gap:12px!important}
+      [role="dialog"] [data-testid="stHorizontalBlock"]{height:auto!important;min-height:0!important;padding:0!important;border:0!important;background:transparent!important;align-items:start!important}
+    </style>''', unsafe_allow_html=True)
+    render_history(HERE / DB_NAME)
+    if st.button('Close history'):
+        close_history()
+        st.rerun()
+
+
 def source_time(value):
     from zoneinfo import ZoneInfo
     try:
@@ -402,7 +426,7 @@ response_busy = VIEW == "soc" and (bool(st.session_state.get("pending_plan")) or
      incoming_plan.get("nonce") != st.session_state.get("last_plan_event")))
 incoming_forecast=st.session_state.get("general_map")
 forecast_busy=VIEW=="general" and isinstance(incoming_forecast,dict) and incoming_forecast.get("type") in ("forecast_facility","forecast_area") and incoming_forecast.get("nonce")!=st.session_state.get("last_forecast_event")
-report = st.session_state.get("last_ingest_report") if response_busy or forecast_busy else None
+report = st.session_state.get("last_ingest_report") if response_busy or forecast_busy or st.session_state.get('history_open') else None
 if report is None:
     with st.spinner("Updating the map…"):
         report = cached_ingest(ts)
@@ -424,6 +448,7 @@ identity.caption(f"{VIEW_NAME} · Indonesia")
 with account.popover("Account"):
     st.markdown(f"**{VIEW_NAME}**")
     st.caption(f"Signed in as {TEAM}")
+    st.button('Force majeure history', on_click=open_history, use_container_width=True)
     if events:
         st.caption("Snapshot: " + source_time(events.get("generated_at")))
     if tracker:
@@ -467,7 +492,7 @@ with account.popover("Account"):
             st.code(report["stderr"] or report["stdout"] or "No output", language="text")
     st.caption("Use Updates to review events, Facilities to search, Navigate for directions, and Layers for overlays and source freshness.")
     if st.button("Sign out", use_container_width=True):
-        for key in ("team", "map_view", "pending_plan", "last_plan_event", "planning_response_csv", "last_ingest_report", "forecast_snapshot", "last_forecast_event", "forecast_check_due"):
+        for key in ("team", "map_view", "pending_plan", "last_plan_event", "planning_response_csv", "last_ingest_report", "forecast_snapshot", "last_forecast_event", "forecast_check_due", 'history_open'):
             st.session_state.pop(key, None)
         st.rerun()
 
@@ -497,6 +522,9 @@ if html:
 else:
     st.error("Map could not be built.")
 
+if st.session_state.get('history_open'):
+    history_dialog()
+
 
 # A running session checks for a new ingestion bucket or repository snapshot.
 # The iframe also expires CAP polygons every 30 seconds between app reruns.
@@ -506,7 +534,7 @@ st.session_state["map_refresh_checkpoint"] = (ts, map_revision)
 @st.fragment(run_every="60s")
 def watch_snapshot():
     # A form draft must not be interrupted by an unrelated news/timer rerun.
-    if VIEW == "soc" and st.session_state.get("pending_plan"):
+    if st.session_state.get('history_open') or (VIEW == "soc" and st.session_state.get("pending_plan")):
         return
     revision = tuple((name, (HERE / name).stat().st_mtime_ns)
                      for name in ("events.json", "map_template.html", "build_map.py", "turf.min.js", "navigation.js", "facility_insights.js", "stuck_tracker.js", "stuck_tracker.py", "capacity_planning.js", "capacity_planning.py", "latlong.csv", "weather_forecast.py", "weather_forecast.js", "forecast_locations.json.gz", "rainfall14.py", "rainfall14.js", "rainfall_14d.json.gz", "rainfall_status.json")

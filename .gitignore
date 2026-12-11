@@ -8,3 +8,8 @@ preview_tracker/
 preview_forecast/
 preview_unrest/
 preview_rainfall/
+preview_history/
+fm_history.sqlite3
+*.sqlite3-journal
+*.sqlite3-wal
+*.sqlite3-shm
