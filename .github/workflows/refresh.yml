@@ -20,6 +20,9 @@ on:
       - test_weather_forecast.py
       - test_weather_forecast.cjs
       - rainfall14.py
+      - fm_history.py
+      - history_ui.py
+      - test_fm_history.py
       - rainfall14.js
       - test_rainfall14.py
       - test_rainfall14.cjs
@@ -82,17 +85,20 @@ jobs:
 
       - name: Check news ingestion and map controls
         run: |
-          python -m unittest test_news test_news_estimates test_map_upgrades test_stuck_tracker test_capacity_planning test_planning_responses test_weather_forecast test_rainfall14 -v
+          python -m unittest test_news test_news_estimates test_map_upgrades test_stuck_tracker test_capacity_planning test_planning_responses test_weather_forecast test_rainfall14 test_fm_history -v
           node test_news_ui.cjs
 
       - name: Run ingest
         run: python ingest.py --config config.yaml
 
+      - name: Archive force majeure history
+        run: python fm_history.py --origin "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+
       - name: Commit updated data
         run: |
           git config user.name "github-actions"
           git config user.email "actions@github.com"
-          git add events.json impacted_facilities.csv state.json
+          git add events.json impacted_facilities.csv state.json fm_history.sqlite3.gz
           git diff --cached --quiet || git commit -m "auto refresh $(date -u +%Y-%m-%dT%H:%M)"
           git pull --rebase --autostash
           git push
