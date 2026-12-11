@@ -1,19 +1,19 @@
 {
- "generated_at": "2026-12-11T04:08:34+00:00",
+ "generated_at": "2026-12-11T04:10:47+00:00",
  "facility_count": 8853,
- "event_count": 55,
+ "event_count": 56,
  "verified_event_count": 29,
  "official_warning_count": 11,
- "news_lead_count": 15,
+ "news_lead_count": 16,
  "source_health": [
   {
    "source": "bmkg_quake",
    "state": "ok",
    "events": 19,
    "warnings": [],
-   "seconds": 1.12,
-   "last_checked_at": "2026-12-11T04:08:34+00:00",
-   "last_success_at": "2026-12-11T04:08:34+00:00"
+   "seconds": 0.84,
+   "last_checked_at": "2026-12-11T04:10:46+00:00",
+   "last_success_at": "2026-12-11T04:10:46+00:00"
   },
   {
    "source": "bmkg_cap",
@@ -22,8 +22,8 @@
    "warnings": [
     "https://www.bmkg.go.id/alerts/nowcast/id/CNT20261211004_alert.xml: CAP polygon has fewer than three unique vertices"
    ],
-   "seconds": 6.27,
-   "last_checked_at": "2026-12-11T04:08:34+00:00",
+   "seconds": 3.32,
+   "last_checked_at": "2026-12-11T04:10:46+00:00",
    "last_success_at": "2026-12-09T22:34:21+00:00"
   },
   {
@@ -31,51 +31,49 @@
    "state": "ok",
    "events": 0,
    "warnings": [],
-   "seconds": 37.83,
-   "last_checked_at": "2026-12-11T04:08:34+00:00",
-   "last_success_at": "2026-12-11T04:08:34+00:00"
+   "seconds": 39.65,
+   "last_checked_at": "2026-12-11T04:10:46+00:00",
+   "last_success_at": "2026-12-11T04:10:46+00:00"
   },
   {
    "source": "petabencana_flood",
    "state": "ok",
    "events": 1,
    "warnings": [],
-   "seconds": 0.87,
-   "last_checked_at": "2026-12-11T04:08:34+00:00",
-   "last_success_at": "2026-12-11T04:08:34+00:00"
+   "seconds": 0.71,
+   "last_checked_at": "2026-12-11T04:10:46+00:00",
+   "last_success_at": "2026-12-11T04:10:46+00:00"
   },
   {
    "source": "magma_volcano",
    "state": "ok",
    "events": 27,
    "warnings": [],
-   "seconds": 1.39,
-   "last_checked_at": "2026-12-11T04:08:34+00:00",
-   "last_success_at": "2026-12-11T04:08:34+00:00"
+   "seconds": 1.36,
+   "last_checked_at": "2026-12-11T04:10:46+00:00",
+   "last_success_at": "2026-12-11T04:10:46+00:00"
   },
   {
    "source": "bnpb_news",
    "state": "ok",
    "events": 5,
    "warnings": [],
-   "seconds": 16.06,
-   "last_checked_at": "2026-12-11T04:08:34+00:00",
-   "last_success_at": "2026-12-11T04:08:34+00:00"
+   "seconds": 15.56,
+   "last_checked_at": "2026-12-11T04:10:46+00:00",
+   "last_success_at": "2026-12-11T04:10:46+00:00"
   },
   {
    "source": "detik_unrest",
    "state": "degraded",
-   "events": 11,
+   "events": 12,
    "warnings": [
-    "Unrest discovery: GET https://www.detik.com/search/searchall?query=kericuhan&sortby=time failed after 1 tries: <urlopen error _ssl.c:994: The handshake operation timed out>",
-    "Unrest article: https://www.detik.com/sumut/berita/d-8788077/cak-imin-dorong-hukuman-berat-untuk-penyebar-hoaks-pemicu-kerusuhan-di-papua: GET https://www.detik.com/sumut/berita/d-8788077/cak-imin-dorong-hukuman-berat-untuk-penyebar-hoaks-pemicu-kerusuhan-di-papua failed after 1 tries: <urlopen err",
-    "Unrest article: https://news.detik.com/berita/d-8780836/deretan-pesan-agar-tahan-diri-buntut-kericuhan-maut-di-kendari: GET https://news.detik.com/berita/d-8780836/deretan-pesan-agar-tahan-diri-buntut-kericuhan-maut-di-kendari failed after 1 tries: <urlopen error _ssl.c:994: The ",
-    "Unrest article: https://www.detik.com/sulsel/berita/d-8780542/huru-hara-di-papua-imbas-hoaks-bentrokan-maut-kendari: GET https://www.detik.com/sulsel/berita/d-8780542/huru-hara-di-papua-imbas-hoaks-bentrokan-maut-kendari failed after 1 tries: <urlopen error _ssl.c:994: The han",
-    "Unrest article: https://www.detik.com/sulsel/hukum-dan-kriminal/d-8539704/pemuda-di-kendari-bentrok-gegara-masalah-asmara-4-orang-ditangkap: GET https://www.detik.com/sulsel/hukum-dan-kriminal/d-8539704/pemuda-di-kendari-bentrok-gegara-masalah-asmara-4-orang-ditangkap failed after 1 tries: <urlopen e",
-    "Unrest article request budget reached; remaining articles deferred"
+    "Unrest discovery: GET https://www.detik.com/search/searchall?query=kerusuhan&sortby=time failed after 1 tries: <urlopen error _ssl.c:994: The handshake operation timed out>",
+    "Unrest discovery: GET https://www.detik.com/search/searchall?query=Kendari+bentrok&sortby=time failed after 1 tries: <urlopen error _ssl.c:994: The handshake operation timed out>",
+    "Unrest article: https://www.detik.com/edu/sekolah/d-8791581/guru-tinggalkan-beberapa-daerah-papua-imbas-kerusuhan-tni-salurkan-bantuan-pendidikan: GET https://www.detik.com/edu/sekolah/d-8791581/guru-tinggalkan-beberapa-daerah-papua-imbas-kerusuhan-tni-salurkan-bantuan-pendidikan failed after 1 tries: <url",
+    "Unrest article: https://www.detik.com/kalimantan/berita/d-8789943/komitmen-warga-desa-bani-amas-jaga-perdamaian-usai-ricuh-bengkayang: GET https://www.detik.com/kalimantan/berita/d-8789943/komitmen-warga-desa-bani-amas-jaga-perdamaian-usai-ricuh-bengkayang failed after 1 tries: <urlopen error _"
    ],
-   "seconds": 35.71,
-   "last_checked_at": "2026-12-11T04:08:34+00:00",
+   "seconds": 26.02,
+   "last_checked_at": "2026-12-11T04:10:46+00:00",
    "last_success_at": "2026-12-04T05:38:21+00:00"
   },
   {
@@ -85,15 +83,15 @@
    "retained_news": 0,
    "retained_warnings": 0,
    "error": "4 GDELT queries failed: GET https://api.gdeltproject.org/api/v2/doc/doc?query=%28banjir+OR+%22jalan+tertutup%22+OR+%22akses+terputus%22%29+sourcecountry%3Aindonesia&mode=artlist&format=json&timespan=48h&maxrecords=60&sort=datedesc failed after 1 tries: <urlopen error _ssl.c",
-   "last_checked_at": "2026-12-11T04:08:34+00:00",
+   "last_checked_at": "2026-12-11T04:10:46+00:00",
    "last_success_at": null
   },
   {
    "source": "overrides",
    "state": "ok",
    "events": 0,
-   "last_checked_at": "2026-12-11T04:08:34+00:00",
-   "last_success_at": "2026-12-11T04:08:34+00:00"
+   "last_checked_at": "2026-12-11T04:10:46+00:00",
+   "last_success_at": "2026-12-11T04:10:46+00:00"
   }
  ],
  "attribution": [
@@ -1971,7 +1969,7 @@
     }
    ],
    "first_seen": "2026-12-09T22:34:28.052971+00:00",
-   "age_hours": 34.1,
+   "age_hours": 34.2,
    "impact": {
     "model": "radial",
     "bands": [
@@ -6454,7 +6452,7 @@
    "issued_at": "2026-12-11T11:45:00+08:00",
    "certainty": "Observed",
    "urgency": "Immediate",
-   "fetched_at": "2026-12-11T04:06:42+00:00",
+   "fetched_at": "2026-12-11T04:09:03+00:00",
    "warning_exposure": {
     "facility_count": 3
    },
@@ -9272,12 +9270,12 @@
    "issued_at": "2026-12-11T10:37:00+07:00",
    "certainty": "Observed",
    "urgency": "Immediate",
-   "fetched_at": "2026-12-11T04:06:42+00:00",
+   "fetched_at": "2026-12-11T04:09:03+00:00",
    "warning_exposure": {
     "facility_count": 10
    },
    "first_seen": "2026-12-11T04:08:34.651238+00:00",
-   "age_hours": 0.5,
+   "age_hours": 0.6,
    "impact": {
     "model": "warning_area",
     "bands": [],
@@ -14890,12 +14888,12 @@
    "issued_at": "2026-12-11T11:30:00+08:00",
    "certainty": "Observed",
    "urgency": "Immediate",
-   "fetched_at": "2026-12-11T04:06:42+00:00",
+   "fetched_at": "2026-12-11T04:09:03+00:00",
    "warning_exposure": {
     "facility_count": 38
    },
    "first_seen": "2026-12-11T04:08:34.651238+00:00",
-   "age_hours": 0.6,
+   "age_hours": 0.7,
    "impact": {
     "model": "warning_area",
     "bands": [],
@@ -15858,12 +15856,12 @@
    "issued_at": "2026-12-11T11:30:00+08:00",
    "certainty": "Observed",
    "urgency": "Immediate",
-   "fetched_at": "2026-12-11T04:06:42+00:00",
+   "fetched_at": "2026-12-11T04:09:03+00:00",
    "warning_exposure": {
     "facility_count": 8
    },
    "first_seen": "2026-12-11T04:08:34.651238+00:00",
-   "age_hours": 0.6,
+   "age_hours": 0.7,
    "impact": {
     "model": "warning_area",
     "bands": [],
@@ -16128,7 +16126,7 @@
    "issued_at": "2026-12-11T10:26:00+07:00",
    "certainty": "Observed",
    "urgency": "Immediate",
-   "fetched_at": "2026-12-11T04:06:42+00:00",
+   "fetched_at": "2026-12-11T04:09:03+00:00",
    "warning_exposure": {
     "facility_count": 4
    },
@@ -19068,7 +19066,7 @@
    "issued_at": "2026-12-11T11:17:00+08:00",
    "certainty": "Observed",
    "urgency": "Immediate",
-   "fetched_at": "2026-12-11T04:06:42+00:00",
+   "fetched_at": "2026-12-11T04:09:03+00:00",
    "warning_exposure": {
     "facility_count": 10
    },
@@ -20104,7 +20102,7 @@
    "issued_at": "2026-12-11T12:08:00+09:00",
    "certainty": "Observed",
    "urgency": "Immediate",
-   "fetched_at": "2026-12-11T04:06:42+00:00",
+   "fetched_at": "2026-12-11T04:09:03+00:00",
    "warning_exposure": {
     "facility_count": 3
    },
@@ -21806,12 +21804,12 @@
    "issued_at": "2026-12-11T10:00:00+07:00",
    "certainty": "Observed",
    "urgency": "Immediate",
-   "fetched_at": "2026-12-11T04:06:42+00:00",
+   "fetched_at": "2026-12-11T04:09:03+00:00",
    "warning_exposure": {
     "facility_count": 9
    },
    "first_seen": "2026-12-11T04:08:34.651238+00:00",
-   "age_hours": 1.1,
+   "age_hours": 1.2,
    "impact": {
     "model": "warning_area",
     "bands": [],
@@ -22024,7 +22022,7 @@
    "issued_at": "2026-12-11T09:50:00+07:00",
    "certainty": "Observed",
    "urgency": "Immediate",
-   "fetched_at": "2026-12-11T04:06:42+00:00",
+   "fetched_at": "2026-12-11T04:09:03+00:00",
    "warning_exposure": {
     "facility_count": 2
    },
@@ -33310,7 +33308,7 @@
    "issued_at": "2026-12-11T10:20:00+08:00",
    "certainty": "Observed",
    "urgency": "Immediate",
-   "fetched_at": "2026-12-11T04:06:42+00:00",
+   "fetched_at": "2026-12-11T04:09:03+00:00",
    "warning_exposure": {
     "facility_count": 29
    },
@@ -33424,7 +33422,7 @@
    "issued_at": "2026-12-11T10:17:00+08:00",
    "certainty": "Observed",
    "urgency": "Immediate",
-   "fetched_at": "2026-12-11T04:06:42+00:00",
+   "fetched_at": "2026-12-11T04:09:03+00:00",
    "warning_exposure": {
     "facility_count": 5
    },
@@ -46342,7 +46340,7 @@
     "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
    },
    "first_seen": "2026-12-11T04:08:34.651238+00:00",
-   "age_hours": 21.3,
+   "age_hours": 21.4,
    "impact": {
     "model": "none",
     "bands": [],
@@ -49632,7 +49630,7 @@
     "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
    },
    "first_seen": "2026-12-11T04:08:34.651238+00:00",
-   "age_hours": 46.1,
+   "age_hours": 46.2,
    "impact": {
     "model": "none",
     "bands": [],
@@ -58446,7 +58444,486 @@
     "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
    },
    "first_seen": "2026-12-08T22:29:23.851164+00:00",
-   "age_hours": 70.6,
+   "age_hours": 70.7,
+   "impact": {
+    "model": "none",
+    "bands": [],
+    "corridors": [],
+    "counts": [],
+    "total": 0,
+    "reason": "no coordinates available"
+   }
+  },
+  {
+   "id": "detik-unrest:8791908",
+   "hazard": "unrest",
+   "name": "Perantau Sidrap Tewas Dilempari Batu Saat Kerusuhan di Wamena",
+   "lat": null,
+   "lng": null,
+   "severity": null,
+   "severity_value": null,
+   "alert": "unknown",
+   "status": "unverified",
+   "started": null,
+   "updated": "2026-12-10T07:58:19+00:00",
+   "source": "Detik unrest news",
+   "source_url": "https://www.detik.com/sulsel/berita/d-8791908/perantau-sidrap-tewas-dilempari-batu-saat-kerusuhan-di-wamena",
+   "attribution": "detikcom",
+   "notes": [
+    "Publisher-reported unrest lead; operational impact requires review.",
+    "Publication time is not the incident start time. Follow the source for corrections.",
+    "Screening locations use headline place names only; no road closure, facility disruption or SLA change is inferred."
+   ],
+   "polygons": [],
+   "observed": [],
+   "published_at": "2026-12-10T07:58:19+00:00",
+   "news_estimate": {
+    "method": "news place-name screening v1",
+    "points": [
+     {
+      "id": "9849812",
+      "name": "Kota Batu",
+      "level": "ADM2",
+      "lat": -7.83272,
+      "lng": 112.53751,
+      "province_code": "08",
+      "regency_context": null,
+      "screenable": true,
+      "confidence": "unique name match",
+      "evidence": "Perantau Sidrap Tewas Dilempari Batu Saat Kerusuhan di Wamena",
+      "evidence_kind": "headline only",
+      "geocoder": "GeoNames administrative center (CC BY 4.0)",
+      "boundary": {
+       "id": "22746128B69457994360094",
+       "name": "Kota Batu",
+       "level": "ADM2",
+       "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+         [
+          [
+           112.57454,
+           -7.73393
+          ],
+          [
+           112.54901,
+           -7.73044
+          ],
+          [
+           112.54011,
+           -7.72577
+          ],
+          [
+           112.53325,
+           -7.72536
+          ],
+          [
+           112.52916,
+           -7.73694
+          ],
+          [
+           112.52199,
+           -7.73819
+          ],
+          [
+           112.51486,
+           -7.7418
+          ],
+          [
+           112.51336,
+           -7.75124
+          ],
+          [
+           112.50741,
+           -7.75504
+          ],
+          [
+           112.50263,
+           -7.75604
+          ],
+          [
+           112.50056,
+           -7.76255
+          ],
+          [
+           112.49655,
+           -7.76249
+          ],
+          [
+           112.47817,
+           -7.76894
+          ],
+          [
+           112.4838,
+           -7.77592
+          ],
+          [
+           112.48394,
+           -7.78195
+          ],
+          [
+           112.48779,
+           -7.78857
+          ],
+          [
+           112.48848,
+           -7.79547
+          ],
+          [
+           112.48982,
+           -7.79691
+          ],
+          [
+           112.48731,
+           -7.80334
+          ],
+          [
+           112.49169,
+           -7.80705
+          ],
+          [
+           112.49512,
+           -7.81405
+          ],
+          [
+           112.49247,
+           -7.82351
+          ],
+          [
+           112.49618,
+           -7.83777
+          ],
+          [
+           112.49286,
+           -7.84578
+          ],
+          [
+           112.49505,
+           -7.85437
+          ],
+          [
+           112.49041,
+           -7.85965
+          ],
+          [
+           112.48684,
+           -7.85832
+          ],
+          [
+           112.4888,
+           -7.86095
+          ],
+          [
+           112.48763,
+           -7.87135
+          ],
+          [
+           112.4896,
+           -7.87624
+          ],
+          [
+           112.48805,
+           -7.88166
+          ],
+          [
+           112.47885,
+           -7.89493
+          ],
+          [
+           112.47531,
+           -7.90431
+          ],
+          [
+           112.47613,
+           -7.9152
+          ],
+          [
+           112.47366,
+           -7.93177
+          ],
+          [
+           112.47409,
+           -7.94227
+          ],
+          [
+           112.48488,
+           -7.93391
+          ],
+          [
+           112.51265,
+           -7.92252
+          ],
+          [
+           112.52273,
+           -7.92721
+          ],
+          [
+           112.5315,
+           -7.92471
+          ],
+          [
+           112.53426,
+           -7.9255
+          ],
+          [
+           112.54287,
+           -7.92273
+          ],
+          [
+           112.54812,
+           -7.9229
+          ],
+          [
+           112.54904,
+           -7.91943
+          ],
+          [
+           112.55076,
+           -7.92046
+          ],
+          [
+           112.5512,
+           -7.91911
+          ],
+          [
+           112.55666,
+           -7.91746
+          ],
+          [
+           112.55688,
+           -7.91619
+          ],
+          [
+           112.56059,
+           -7.91618
+          ],
+          [
+           112.56074,
+           -7.91468
+          ],
+          [
+           112.56717,
+           -7.91258
+          ],
+          [
+           112.57448,
+           -7.91446
+          ],
+          [
+           112.5797,
+           -7.91884
+          ],
+          [
+           112.57994,
+           -7.9116
+          ],
+          [
+           112.58561,
+           -7.9087
+          ],
+          [
+           112.59,
+           -7.90885
+          ],
+          [
+           112.59422,
+           -7.90558
+          ],
+          [
+           112.59471,
+           -7.90339
+          ],
+          [
+           112.58347,
+           -7.89054
+          ],
+          [
+           112.57244,
+           -7.89109
+          ],
+          [
+           112.57047,
+           -7.88938
+          ],
+          [
+           112.56629,
+           -7.88251
+          ],
+          [
+           112.5651,
+           -7.88285
+          ],
+          [
+           112.56419,
+           -7.8782
+          ],
+          [
+           112.56556,
+           -7.86823
+          ],
+          [
+           112.56442,
+           -7.8531
+          ],
+          [
+           112.56544,
+           -7.84826
+          ],
+          [
+           112.56414,
+           -7.84364
+          ],
+          [
+           112.56568,
+           -7.83507
+          ],
+          [
+           112.56358,
+           -7.8318
+          ],
+          [
+           112.56458,
+           -7.82873
+          ],
+          [
+           112.56316,
+           -7.81369
+          ],
+          [
+           112.56517,
+           -7.80996
+          ],
+          [
+           112.56918,
+           -7.80697
+          ],
+          [
+           112.57195,
+           -7.79963
+          ],
+          [
+           112.57706,
+           -7.79191
+          ],
+          [
+           112.58608,
+           -7.7847
+          ],
+          [
+           112.58318,
+           -7.77957
+          ],
+          [
+           112.5827,
+           -7.77365
+          ],
+          [
+           112.58473,
+           -7.7693
+          ],
+          [
+           112.5882,
+           -7.76669
+          ],
+          [
+           112.58454,
+           -7.76392
+          ],
+          [
+           112.58152,
+           -7.75913
+          ],
+          [
+           112.58117,
+           -7.75039
+          ],
+          [
+           112.57755,
+           -7.73859
+          ],
+          [
+           112.57551,
+           -7.73712
+          ],
+          [
+           112.57454,
+           -7.73393
+          ]
+         ]
+        ]
+       },
+       "year": "2020",
+       "source": "Badan Pusat Statistik (BPS - Statistics Indonesia), World Food Programme, OCHA ROAP",
+       "license": "Creative Commons Attribution 3.0 Intergovernmental Organisations (CC BY 3.0 IGO)",
+       "url": "https://github.com/wmgeolab/geoBoundaries/raw/9469f09/releaseData/gbOpen/IDN/ADM2/geoBoundaries-IDN-ADM2_simplified.geojson",
+       "match": "name and center inside boundary"
+      }
+     }
+    ],
+    "unresolved_names": [],
+    "default_radius_km": 10,
+    "limitations": "Centers and user-adjustable proximity zones, not predicted hazard boundaries. Location-match confidence is not an impact probability. No SLA change is inferred.",
+    "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
+   },
+   "first_seen": "2026-12-11T04:10:47.668170+00:00",
+   "age_hours": 20.2,
+   "impact": {
+    "model": "none",
+    "bands": [],
+    "corridors": [],
+    "counts": [],
+    "total": 0,
+    "reason": "no coordinates available"
+   }
+  },
+  {
+   "id": "detik-unrest:8790779",
+   "hazard": "unrest",
+   "name": "Pramono Minta Sekda Pantau Warga Jakarta Terdampak Kerusuhan di Papua",
+   "lat": null,
+   "lng": null,
+   "severity": null,
+   "severity_value": null,
+   "alert": "unknown",
+   "status": "unverified",
+   "started": null,
+   "updated": "2026-12-09T12:16:28+00:00",
+   "source": "Detik unrest news",
+   "source_url": "https://news.detik.com/berita/d-8790779/pramono-minta-sekda-pantau-warga-jakarta-terdampak-kerusuhan-di-papua",
+   "attribution": "detikcom",
+   "notes": [
+    "Publisher-reported unrest lead; operational impact requires review.",
+    "Publication time is not the incident start time. Follow the source for corrections.",
+    "Screening locations use headline place names only; no road closure, facility disruption or SLA change is inferred."
+   ],
+   "polygons": [],
+   "observed": [],
+   "published_at": "2026-12-09T12:16:28+00:00",
+   "news_estimate": {
+    "method": "news place-name screening v1",
+    "points": [
+     {
+      "id": "1643012",
+      "name": "Provinsi Papua",
+      "level": "ADM1",
+      "lat": -2.59026,
+      "lng": 139.41564,
+      "province_code": "36",
+      "regency_context": null,
+      "screenable": false,
+      "confidence": "broad province context",
+      "evidence": "Pramono Minta Sekda Pantau Warga Jakarta Terdampak Kerusuhan di Papua",
+      "evidence_kind": "headline only",
+      "geocoder": "GeoNames administrative center (CC BY 4.0)"
+     }
+    ],
+    "unresolved_names": [],
+    "default_radius_km": 10,
+    "limitations": "Centers and user-adjustable proximity zones, not predicted hazard boundaries. Location-match confidence is not an impact probability. No SLA change is inferred.",
+    "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
+   },
+   "first_seen": "2026-12-09T22:34:28.052971+00:00",
+   "age_hours": 39.9,
    "impact": {
     "model": "none",
     "bands": [],
@@ -58474,7 +58951,8 @@
    "notes": [
     "Publisher-reported unrest lead; operational impact requires review.",
     "Publication time is not the incident start time. Follow the source for corrections.",
-    "Screening locations use headline place names only; no road closure, facility disruption or SLA change is inferred."
+    "Screening locations use headline place names only; no road closure, facility disruption or SLA change is inferred.",
+    "Cached report: the news source is temporarily unavailable. Publication time has not been refreshed."
    ],
    "polygons": [],
    "observed": [],
@@ -58504,6 +58982,8 @@
    },
    "first_seen": "2026-12-11T04:08:34.651238+00:00",
    "age_hours": 16.0,
+   "air": null,
+   "cached": true,
    "impact": {
     "model": "none",
     "bands": [],
@@ -58531,7 +59011,8 @@
    "notes": [
     "Publisher-reported unrest lead; operational impact requires review.",
     "Publication time is not the incident start time. Follow the source for corrections.",
-    "Screening locations use headline place names only; no road closure, facility disruption or SLA change is inferred."
+    "Screening locations use headline place names only; no road closure, facility disruption or SLA change is inferred.",
+    "Cached report: the news source is temporarily unavailable. Publication time has not been refreshed."
    ],
    "polygons": [],
    "observed": [],
@@ -58548,6 +59029,8 @@
    },
    "first_seen": "2026-12-11T04:08:34.651238+00:00",
    "age_hours": 18.5,
+   "air": null,
+   "cached": true,
    "impact": {
     "model": "none",
     "bands": [],
@@ -58575,7 +59058,8 @@
    "notes": [
     "Publisher-reported unrest lead; operational impact requires review.",
     "Publication time is not the incident start time. Follow the source for corrections.",
-    "Screening locations use headline place names only; no road closure, facility disruption or SLA change is inferred."
+    "Screening locations use headline place names only; no road closure, facility disruption or SLA change is inferred.",
+    "Cached report: the news source is temporarily unavailable. Publication time has not been refreshed."
    ],
    "polygons": [],
    "observed": [],
@@ -58589,7 +59073,9 @@
     "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
    },
    "first_seen": "2026-12-10T10:53:43.347044+00:00",
-   "age_hours": 22.3,
+   "age_hours": 22.4,
+   "air": null,
+   "cached": true,
    "impact": {
     "model": "none",
     "bands": [],
@@ -58632,7 +59118,7 @@
     "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
    },
    "first_seen": "2026-12-10T10:53:43.347044+00:00",
-   "age_hours": 23.8,
+   "age_hours": 23.9,
    "air": null,
    "cached": true,
    "impact": {
@@ -58782,66 +59268,6 @@
    }
   },
   {
-   "id": "detik-unrest:8790779",
-   "hazard": "unrest",
-   "name": "Pramono Minta Sekda Pantau Warga Jakarta Terdampak Kerusuhan di Papua",
-   "lat": null,
-   "lng": null,
-   "severity": null,
-   "severity_value": null,
-   "alert": "unknown",
-   "status": "unverified",
-   "started": null,
-   "updated": "2026-12-09T12:16:28+00:00",
-   "source": "Detik unrest news",
-   "source_url": "https://news.detik.com/berita/d-8790779/pramono-minta-sekda-pantau-warga-jakarta-terdampak-kerusuhan-di-papua",
-   "attribution": "detikcom",
-   "notes": [
-    "Publisher-reported unrest lead; operational impact requires review.",
-    "Publication time is not the incident start time. Follow the source for corrections.",
-    "Screening locations use headline place names only; no road closure, facility disruption or SLA change is inferred.",
-    "Cached report: the news source is temporarily unavailable. Publication time has not been refreshed."
-   ],
-   "polygons": [],
-   "observed": [],
-   "published_at": "2026-12-09T12:16:28+00:00",
-   "news_estimate": {
-    "method": "news place-name screening v1",
-    "points": [
-     {
-      "id": "1643012",
-      "name": "Provinsi Papua",
-      "level": "ADM1",
-      "lat": -2.59026,
-      "lng": 139.41564,
-      "province_code": "36",
-      "regency_context": null,
-      "screenable": false,
-      "confidence": "broad province context",
-      "evidence": "Pramono Minta Sekda Pantau Warga Jakarta Terdampak Kerusuhan di Papua",
-      "evidence_kind": "headline only",
-      "geocoder": "GeoNames administrative center (CC BY 4.0)"
-     }
-    ],
-    "unresolved_names": [],
-    "default_radius_km": 10,
-    "limitations": "Centers and user-adjustable proximity zones, not predicted hazard boundaries. Location-match confidence is not an impact probability. No SLA change is inferred.",
-    "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
-   },
-   "first_seen": "2026-12-09T22:34:28.052971+00:00",
-   "age_hours": 39.9,
-   "air": null,
-   "cached": true,
-   "impact": {
-    "model": "none",
-    "bands": [],
-    "corridors": [],
-    "counts": [],
-    "total": 0,
-    "reason": "no coordinates available"
-   }
-  },
-  {
    "id": "detik-unrest:8790548",
    "hazard": "unrest",
    "name": "Kapolri Ungkap 39 Aksi Terjadi di 5 Provinsi Papua Pascakerusuhan Kendari",
@@ -58874,7 +59300,7 @@
     "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
    },
    "first_seen": "2026-12-09T22:34:28.052971+00:00",
-   "age_hours": 42.1,
+   "age_hours": 42.2,
    "air": null,
    "cached": true,
    "impact": {
@@ -58919,7 +59345,7 @@
     "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
    },
    "first_seen": "2026-12-09T07:14:32.699507+00:00",
-   "age_hours": 52.1,
+   "age_hours": 52.2,
    "air": null,
    "cached": true,
    "impact": {
@@ -58964,7 +59390,7 @@
     "attribution": "GeoNames CC BY 4.0 — https://www.geonames.org/"
    },
    "first_seen": "2026-12-08T22:29:23.851164+00:00",
-   "age_hours": 62.6,
+   "age_hours": 62.7,
    "air": null,
    "cached": true,
    "impact": {
