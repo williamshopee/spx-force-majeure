@@ -4,7 +4,7 @@ import sqlite3
 
 import streamlit as st
 
-from fm_history import HistoryError, connect, coverage, csv_bytes, query
+from fm_history import HEADERS, HistoryError, connect, coverage, csv_bytes, query
 
 
 @st.cache_data(max_entries=4, show_spinner=False)
@@ -55,7 +55,7 @@ def render_history(path):
         filters = dict(hazard=hazard, assessment=assessment, facility=facility, issue=issue,
                        since=str(since) if since else None, until=str(until) if until else None,
                        include_unknown=unknown, include_unmapped=unmapped)
-        revision = (path.stat().st_mtime_ns, path.stat().st_size)
+        revision = (path.stat().st_mtime_ns, path.stat().st_size, tuple(HEADERS))
         info, stats, rows, simple_csv, audit_csv = load_view(str(path), revision, filters)
         st.markdown(f"**{stats['source_events']:,} source events · {stats['records']:,} logged versions · {stats['facilities']:,} facilities · {stats['rows']:,} rows**")
         st.caption(f"{info['snapshots']:,} saved snapshots · {info['earliest'][:10] if info['earliest'] else '—'} "
@@ -65,12 +65,14 @@ def render_history(path):
             st.info('No saved records match these filters. This does not establish that no flood or disruption occurred.')
             return
         display = [{'Start date': r['start_date'] or 'Not reported', 'End date': r['end_date'] or 'Not reported',
-                    'Force majeure issue': r['issue'], 'Facility affected': r['facility_name'] or 'No saved facility list'} for r in rows]
-        st.dataframe(display, hide_index=True, width='stretch', height=320)
+                    'Force majeure issue': r['issue'], 'Facility affected': r['facility_name'] or 'No saved facility list',
+                    'News/source URL': r['source_url'] or None} for r in rows]
+        st.dataframe(display, hide_index=True, width='stretch', height=320,
+                     column_config={'News/source URL': st.column_config.LinkColumn('News/source URL', display_text='Open report')})
         if stats['rows'] > len(rows):
             st.caption(f"Showing the first {len(rows):,} rows. Use Download history CSV below for all {stats['rows']:,} matching rows.")
         prefix = 'flood' if hazard == 'flood' else 'force-majeure'
-        st.download_button('Download history CSV · 4 columns', simple_csv,
+        st.download_button('Download history CSV · 5 columns', simple_csv,
                            file_name=f'spx-{prefix}-history.csv', mime='text/csv', key='history_csv')
         with st.expander('Sources and logging evidence'):
             st.caption('This is saved-snapshot coverage, not a complete incident census. App-only refreshes and gaps between repository snapshots cannot be reconstructed. '

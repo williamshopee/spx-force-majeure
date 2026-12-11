@@ -15,7 +15,7 @@ import tempfile
 from urllib.parse import urlsplit
 
 DB_NAME = 'fm_history.sqlite3.gz'
-HEADERS = ['start date', 'end date', 'force majeure issue', 'facility affected']
+HEADERS = ['start date', 'end date', 'force majeure issue', 'facility affected', 'news/source url']
 ASSESSMENTS = {'mapped_event', 'news_lead', 'official_warning'}
 SCHEMA = '''
 CREATE TABLE IF NOT EXISTS snapshots (
@@ -246,8 +246,8 @@ def coverage(conn):
 def csv_bytes(rows, detailed=False):
     output = io.StringIO(newline='')
     writer = csv.writer(output)
-    fields = ['start_date', 'end_date', 'issue', 'facility_name']
-    extra = ['event_id', 'hazard', 'assessment', 'source', 'source_url', 'event_first_logged', 'event_last_logged',
+    fields = ['start_date', 'end_date', 'issue', 'facility_name', 'source_url']
+    extra = ['event_id', 'hazard', 'assessment', 'source', 'event_first_logged', 'event_last_logged',
              'facility_first_logged', 'facility_last_logged', 'latitude', 'longitude', 'impact_model', 'severity_band', 'first_evidence', 'last_evidence'] if detailed else []
     writer.writerow(HEADERS + extra)
     for row in rows:

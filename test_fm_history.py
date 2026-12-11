@@ -30,14 +30,14 @@ class HistoryTests(unittest.TestCase):
     def tearDown(self):
         self.conn.close(); self.temp.cleanup()
 
-    def test_durable_four_column_log_and_duplicate_snapshot(self):
+    def test_durable_log_with_source_url_and_duplicate_snapshot(self):
         self.assertTrue(archive_snapshot(self.conn, snapshot(), impacts(), 'commit:first'))
         self.assertFalse(archive_snapshot(self.conn, snapshot(), impacts(), 'commit:repeat'))
         stats, rows = query(self.conn)
         self.assertEqual((stats['rows'], stats['records'], stats['facilities']), (1, 1, 1))
         data = list(csv.reader(io.StringIO(csv_bytes(rows).decode('utf-8-sig'))))
         self.assertEqual(data[0], HEADERS)
-        self.assertEqual(data[1], ['2026-11-30', '', 'Banjir', 'Hub A'])
+        self.assertEqual(data[1], ['2026-11-30', '', 'Banjir', 'Hub A', 'https://example.com/report'])
         self.assertEqual(rows[0]['first_evidence'], 'commit:first')
         self.assertEqual(coverage(self.conn)['snapshots'], 1)
 
@@ -132,7 +132,7 @@ class HistoryTests(unittest.TestCase):
         audit = list(csv.reader(io.StringIO(csv_bytes(rows, detailed=True).decode('utf-8-sig'))))
         self.assertEqual(audit[1][audit[0].index('latitude')], '-6.0')
         self.assertIn('Git commit time', self.conn.execute('select time_basis from snapshots').fetchone()[0])
-        self.assertEqual(len(data[0]), 4)
+        self.assertEqual(len(data[0]), 5)
 
     def test_compressed_database_roundtrip_append_and_failed_refresh_are_atomic(self):
         archive_snapshot(self.conn, snapshot(), impacts())
