@@ -1,9 +1,5 @@
 {
-  "state": "failed",
-  "checked_at": "2026-12-14T09:07:23.864099+00:00",
-  "message": "Latest ECMWF refresh failed; previous forecast retained.",
-  "details": [
-    "HTTP Error 401: Unauthorized",
-    "HTTP Error 401: Unauthorized"
-  ]
+  "state": "ok",
+  "checked_at": "2026-12-15T06:59:50.065999+00:00",
+  "issued_at": "2026-12-14T12:00:00+00:00"
 }
