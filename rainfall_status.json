@@ -1,5 +1,8 @@
 {
-  "state": "ok",
-  "checked_at": "2026-12-20T22:44:44.870671+00:00",
-  "issued_at": "2026-12-20T12:00:00+00:00"
+  "state": "failed",
+  "checked_at": "2026-12-21T09:38:06.730721+00:00",
+  "message": "Latest ECMWF refresh failed; previous forecast retained.",
+  "details": [
+    "Remote end closed connection without response"
+  ]
 }
